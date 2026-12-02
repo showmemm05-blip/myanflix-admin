@@ -159,6 +159,7 @@ export interface DepositVerificationEvent {
   bankTransactionId?: string | null;
   /** The bank's "from" name (M-16); absent = leave the row's value alone. */
   bankCounterparty?: string | null;
+  bankCounterpartyAccount?: string | null;
   /** The phone that captured the transaction (SEC-004); absent = leave the row's value alone. */
   bankDeviceSerial?: string | null;
 }
@@ -190,6 +191,9 @@ export function mergeDepositVerification(d: Deposit, event: DepositVerificationE
     // An explicit null (unlink) must win; only an ABSENT key keeps the old link.
     bankTransactionId: event.bankTransactionId !== undefined ? event.bankTransactionId : d.bankTransactionId,
     bankCounterparty: event.bankCounterparty !== undefined ? event.bankCounterparty : d.bankCounterparty,
+    bankCounterpartyAccount: event.bankCounterpartyAccount !== undefined
+      ? event.bankCounterpartyAccount
+      : d.bankCounterpartyAccount,
     bankDeviceSerial: event.bankDeviceSerial !== undefined ? event.bankDeviceSerial : d.bankDeviceSerial,
   };
 }

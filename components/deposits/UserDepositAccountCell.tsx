@@ -77,9 +77,16 @@ export function UserDepositAccountCell({
     TIME_OF_DAY_PATTERN.test(time.trim());
 
   const startEdit = () => {
-    setName(deposit.receivingAccountName ?? "");
-    setNumber(deposit.receivingAccountNumber ?? "");
-    setDate(initialDateValue(deposit.receivingTransactionTime, deposit.approvedAt));
+    const hasBankSuggestion =
+      !!deposit.bankTransactionId &&
+      deposit.receivingAmount === deposit.amount &&
+      deposit.receivingTransactionCode === deposit.reference;
+    setName(deposit.receivingAccountName || (hasBankSuggestion ? deposit.bankCounterparty ?? "" : ""));
+    setNumber(deposit.receivingAccountNumber || (hasBankSuggestion ? deposit.bankCounterpartyAccount ?? "" : ""));
+    setDate(initialDateValue(
+      deposit.receivingTransactionTime,
+      deposit.receivingTransactionAt ?? deposit.approvedAt,
+    ));
     setTime(initialTimeValue(deposit.receivingTransactionTime));
     setEditing(true);
   };
