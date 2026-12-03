@@ -46,6 +46,7 @@ interface BackendDeposit {
   bankTransactionId?: string | null;
   /** The bank's "from" name on that row (M-16). */
   bankCounterparty?: string | null;
+  bankCounterpartyAccount?: string | null;
   /** The phone that captured that row (SEC-004). */
   bankDeviceSerial?: string | null;
   declaredTransferAt?: string | null;
@@ -93,6 +94,7 @@ function mapDeposit(d: BackendDeposit): Deposit {
     riskReasons: d.riskReasons ?? [],
     hasBankScreenshot: d.hasBankScreenshot ?? false,
     bankCounterparty: d.bankCounterparty ?? null,
+    bankCounterpartyAccount: d.bankCounterpartyAccount ?? null,
     bankDeviceSerial: d.bankDeviceSerial ?? null,
     bankTransactionId: d.bankTransactionId ?? null,
     declaredTransferAt: d.declaredTransferAt ?? null,
@@ -241,7 +243,7 @@ export const depositService = {
       /** Explicit `null` clears a stale catalog subname when the record is typed manually. */
       receivingAccountSubname?: string | null;
       receivingAccountName?: string;
-      receivingAccountNumber?: string;
+      receivingAccountNumber?: string | null;
       receivingTransactionTime?: string;
       /** The catalog PaymentAccount this deposit's money landed in — send explicit `null` when cleared/hand-typed. */
       paymentAccountId?: string | null;

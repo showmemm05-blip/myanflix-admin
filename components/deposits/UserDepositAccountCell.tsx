@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { KeyboardEvent } from "react";
 import Image from "next/image";
 import { AlertCircle, Check, Clock, ImageIcon, Loader2, Pencil, Plus, X } from "lucide-react";
@@ -22,21 +22,24 @@ import type { Deposit } from "@/types/deposit";
 import type { PaymentAccount, PaymentAccountType } from "@/types/payment-account";
 import { toast } from "sonner";
 
-/**
- * A plain admin-typed RECORD of the account the user says they sent the
- * deposit FROM — not a lookup against our own configured Payment Methods
- * catalog, and not a claim that we know which of our accounts received it
- * (that reconciliation, if any, happens elsewhere). Deliberately has no
- * account picker/subname — those only make sense for OUR own accounts (see
- * withdrawals' TransferAccountCell), which this is explicitly not. UI is
- * otherwise kept identical to TransferAccountCell for a consistent Finance
- * experience: same collapsed "Not added" indicator, card layout, field
- * grouping, and date/time entry pattern.
- *
- * Transaction date & time: only the time-of-day portion is persisted today
- * (see initialDateTimeValue/formatSavedDisplay) — same limitation as
- * withdrawals until a real DateTime column lands.
- */
+const bankDateTimeFormatter = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Yangon",
+  year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+});
+
+function bankDateTime(timestamp: string | null) {
+  if (!timestamp) return null;
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return null;
+  const parts = Object.fromEntries(bankDateTimeFormatter.formatToParts(date).map(({ type, value }) => [type, value]));
+  return {
+    date: `${parts.year}-${parts.month}-${parts.day}`,
+    time: `${parts.hour}:${parts.minute}:${parts.second}`,
+  };
+}
+
+/** Shows saved sender information and available details from a matching receipt. */
 export function UserDepositAccountCell({
   deposit,
   accounts,
@@ -57,12 +60,30 @@ export function UserDepositAccountCell({
   );
   const [time, setTime] = useState(initialTimeValue(deposit.receivingTransactionTime));
   const [saving, setSaving] = useState(false);
+  const phoneInputId = useId();
+  const phoneWarningId = `${phoneInputId}-warning`;
 
-  if (deposit.status !== "APPROVED") {
+  const canEdit = deposit.status === "APPROVED";
+  const hasSavedAccount = !!(deposit.receivingAccountName || deposit.receivingAccountNumber || deposit.receivingAccountType);
+  const hasBankSuggestion =
+    !!deposit.bankTransactionId &&
+    deposit.receivingAmount === deposit.amount &&
+    deposit.receivingTransactionCode === deposit.reference;
+  const bankDate = hasBankSuggestion ? bankDateTime(deposit.receivingTransactionAt) : null;
+  const accountName = deposit.receivingAccountName || (hasBankSuggestion ? deposit.bankCounterparty : null);
+  const accountNumber = deposit.receivingAccountNumber || (!deposit.receivingAccountName && hasBankSuggestion
+    ? deposit.bankCounterpartyAccount : null);
+  const accountTime = deposit.receivingTransactionTime || bankDate?.time || null;
+  const hasBankDetails = hasBankSuggestion && !!(accountName || accountNumber || accountTime);
+  const hasAccountDetails = hasSavedAccount || hasBankDetails;
+  const displayDateTime = bankDate && accountTime
+    ? previewDateTime(bankDate.date, accountTime)
+    : formatSavedDisplay(accountTime, deposit.approvedAt);
+
+  if (!canEdit && (deposit.status === "REJECTED" || !hasBankDetails)) {
     return <span className="text-xs text-muted-foreground">—</span>;
   }
 
-  const hasSavedAccount = !!(deposit.receivingAccountName || deposit.receivingAccountType);
   // The account TYPE is no longer entered here — it follows the linked
   // Destination Account, which is also where the logo comes from (falling
   // back to whatever type an older record stored).
@@ -72,22 +93,20 @@ export function UserDepositAccountCell({
   const logoUrl = types.find((t) => t.value === logoType)?.logoUrl ?? null;
   const canSave =
     name.trim().length > 0 &&
-    number.trim().length > 0 &&
     date.trim().length > 0 &&
     TIME_OF_DAY_PATTERN.test(time.trim());
+  const phoneWarning = (
+    <span id={phoneWarningId} className="inline-flex items-center gap-1 text-[11px] text-warning">
+      <AlertCircle className="size-3 shrink-0" aria-hidden="true" />
+      {t.deposits.userAccountCell.phoneNumberMissing}
+    </span>
+  );
 
   const startEdit = () => {
-    const hasBankSuggestion =
-      !!deposit.bankTransactionId &&
-      deposit.receivingAmount === deposit.amount &&
-      deposit.receivingTransactionCode === deposit.reference;
-    setName(deposit.receivingAccountName || (hasBankSuggestion ? deposit.bankCounterparty ?? "" : ""));
-    setNumber(deposit.receivingAccountNumber || (hasBankSuggestion ? deposit.bankCounterpartyAccount ?? "" : ""));
-    setDate(initialDateValue(
-      deposit.receivingTransactionTime,
-      deposit.receivingTransactionAt ?? deposit.approvedAt,
-    ));
-    setTime(initialTimeValue(deposit.receivingTransactionTime));
+    setName(accountName ?? "");
+    setNumber(accountNumber ?? "");
+    setDate(bankDate?.date ?? initialDateValue(accountTime, deposit.approvedAt));
+    setTime(initialTimeValue(accountTime));
     setEditing(true);
   };
 
@@ -100,7 +119,7 @@ export function UserDepositAccountCell({
         // when no destination is linked yet — PATCH semantics.
         ...(destinationType ? { receivingAccountType: destinationType } : {}),
         receivingAccountName: name.trim(),
-        receivingAccountNumber: number.trim(),
+        receivingAccountNumber: number.trim() || null,
         receivingTransactionTime: normalizeTime(time.trim()),
         // Typed manually — the record no longer matches a catalog pick, so
         // the stale subname is cleared explicitly. Everything omitted (the
@@ -129,7 +148,7 @@ export function UserDepositAccountCell({
     }
   };
 
-  if (!hasSavedAccount && !editing) {
+  if (!hasAccountDetails && !editing) {
     return (
       <button
         type="button"
@@ -146,7 +165,7 @@ export function UserDepositAccountCell({
     );
   }
 
-  if (editing) {
+  if (canEdit && editing) {
     return (
       <div
         className="flex w-64 flex-col gap-2 rounded-md border border-border bg-secondary/10 p-2.5"
@@ -174,14 +193,17 @@ export function UserDepositAccountCell({
         </div>
 
         <div className="flex flex-col gap-1">
-          <Label className="text-[10px] font-normal text-muted-foreground">{t.deposits.userAccountCell.accountNumberLabel}</Label>
+          <Label htmlFor={phoneInputId} className="text-[10px] font-normal text-muted-foreground">{t.deposits.userAccountCell.accountNumberLabel}</Label>
           <Input
+            id={phoneInputId}
             value={number}
             onChange={(e) => setNumber(e.target.value)}
             placeholder={t.deposits.userAccountCell.accountNumberPlaceholder}
+            aria-describedby={number.trim() ? undefined : phoneWarningId}
             disabled={saving}
             className="h-7 font-mono text-xs"
           />
+          {!number.trim() && phoneWarning}
         </div>
 
         <div className="flex flex-col gap-1">
@@ -251,27 +273,25 @@ export function UserDepositAccountCell({
               <ImageIcon className="size-2.5 text-muted-foreground" />
             )}
           </div>
-          {deposit.receivingAccountName && (
+          {accountName && (
             <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-              {deposit.receivingAccountName}
+              {accountName}
             </span>
           )}
         </div>
-        {/* Masked render-only; the full number stays a hover away. The edit
-            Input above always holds the raw value — never mask an input. */}
-        <span className="font-mono text-muted-foreground">
-          {deposit.receivingAccountNumber}
-        </span>
-        {deposit.receivingTransactionTime && (
-          <span className="inline-flex items-center gap-1 text-muted-foreground" title={t.deposits.userAccountCell.onlyTimeStoredTitle}>
+        {accountNumber ? <span className="font-mono text-muted-foreground">{accountNumber}</span> : phoneWarning}
+        {displayDateTime && (
+          <span className="inline-flex items-center gap-1 text-muted-foreground" title={bankDate ? undefined : t.deposits.userAccountCell.onlyTimeStoredTitle}>
             <Clock className="size-2.5 shrink-0" />
-            {formatSavedDisplay(deposit.receivingTransactionTime, deposit.approvedAt)}
+            {displayDateTime}
           </span>
         )}
       </div>
-      <Button size="icon-sm" variant="ghost" onClick={startEdit} aria-label={t.deposits.userAccountCell.editAriaLabel}>
-        <Pencil className="size-3" />
-      </Button>
+      {canEdit && (
+        <Button size="icon-sm" variant="ghost" onClick={startEdit} aria-label={t.deposits.userAccountCell.editAriaLabel}>
+          <Pencil className="size-3" />
+        </Button>
+      )}
     </div>
   );
 }
