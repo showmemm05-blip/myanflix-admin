@@ -97,7 +97,29 @@ export interface WithdrawalQuery extends PaginationParams {
   search?: string;
 }
 
+export interface PayoutPreparation {
+  paymentAccountId: string;
+  state: "QUEUED" | "CHECKING" | "BLOCKED" | "READY" | "RECEIPT_SAVED";
+  reason: string | null;
+  receiptTxCode: string | null;
+  notes: string;
+  canPrepareAgain: boolean;
+  updatedAt: string;
+}
+
 export const withdrawalService = {
+  getPayoutPreparation(id: string) {
+    return apiClient.get<{ preparation: PayoutPreparation | null }>(`/withdrawals/${id}/payout-preparation`);
+  },
+
+  queuePayoutPreparation(id: string, paymentAccountId: string, notes: string, retryExpired = false) {
+    return apiClient.post<{ preparation: PayoutPreparation }>(`/withdrawals/${id}/payout-preparation`, { paymentAccountId, notes, retryExpired });
+  },
+
+  getPayoutReceipt(id: string) {
+    return apiClient.getBlob(`/withdrawals/${id}/payout-preparation/receipt`);
+  },
+
   /** All withdrawals platform-wide, pending first — requires WITHDRAWAL_MANAGE (Admin/Super Admin). */
   async getAll(query: WithdrawalQuery = {}): Promise<PaginatedResponse<Withdrawal>> {
     const res = await apiClient.get<PaginatedResponse<BackendWithdrawal>>("/withdrawals", {

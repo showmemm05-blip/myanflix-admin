@@ -14,6 +14,8 @@ import { REVIEW_STATUS_TONE as STATUS_TONE } from "@/lib/status-tones";
 import { formatLocalPhone } from "@/lib/phone";
 import { useLanguage } from "@/lib/context/language-context";
 import type { Withdrawal } from "@/types/withdrawal";
+import type { PaymentAccount } from "@/types/payment-account";
+import { KBZPAY_ACCOUNT, PayoutPreparation } from "./PayoutPreparation";
 
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -28,21 +30,41 @@ export function ViewWithdrawalDialog({
   withdrawal,
   open,
   onOpenChange,
+  payoutAccounts,
+  canViewPayoutReceipt = false,
 }: {
   withdrawal: Withdrawal | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  payoutAccounts?: PaymentAccount[];
+  canViewPayoutReceipt?: boolean;
 }) {
   const { t } = useLanguage();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         {withdrawal && (
           <>
             <DialogHeader>
               <DialogTitle>{t.withdrawals.viewDialog.title}</DialogTitle>
               <DialogDescription>{t.withdrawals.viewDialog.description}</DialogDescription>
             </DialogHeader>
+
+            <div>
+              <p className="text-xs font-medium text-muted-foreground">{t.withdrawals.viewDialog.withdrawalAccountHeading}</p>
+              <div className="flex flex-col">
+                <Row label={t.withdrawals.viewDialog.amount} value={formatKyat(withdrawal.amount)} />
+                <Row label={t.withdrawals.viewDialog.paymentMethod} value={withdrawal.accountType} />
+                {withdrawal.bankName && <Row label={t.withdrawals.viewDialog.bankName} value={withdrawal.bankName} />}
+                <Row label={t.withdrawals.viewDialog.accountName} value={withdrawal.accountName} />
+                <Row label={t.withdrawals.viewDialog.accountNumber} value={withdrawal.accountNumber} />
+              </div>
+            </div>
+
+            {open && payoutAccounts && KBZPAY_ACCOUNT.test(withdrawal.accountType) && (
+              <PayoutPreparation key={withdrawal.id} withdrawalId={withdrawal.id} accounts={payoutAccounts}
+                canViewReceipt={canViewPayoutReceipt} pending={withdrawal.status === "PENDING"} />
+            )}
 
             <div className="flex flex-col">
               {/* Label first, login identity underneath — two customers may
@@ -66,7 +88,6 @@ export function ViewWithdrawalDialog({
               ) : (
                 <Row label={t.withdrawals.viewDialog.email} value={withdrawal.userEmail} />
               )}
-              <Row label={t.withdrawals.viewDialog.amount} value={formatKyat(withdrawal.amount)} />
               <Row
                 label={t.withdrawals.viewDialog.status}
                 value={<StatusBadge label={withdrawal.status} tone={STATUS_TONE[withdrawal.status]} />}
@@ -81,16 +102,6 @@ export function ViewWithdrawalDialog({
               {withdrawal.status === "REJECTED" && withdrawal.rejectionReason && (
                 <Row label={t.withdrawals.viewDialog.rejectionReason} value={withdrawal.rejectionReason} />
               )}
-            </div>
-
-            <p className="mb-1 mt-4 text-xs font-medium text-muted-foreground">
-              {t.withdrawals.viewDialog.withdrawalAccountHeading}
-            </p>
-            <div className="flex flex-col">
-              <Row label={t.withdrawals.viewDialog.paymentMethod} value={withdrawal.accountType} />
-              {withdrawal.bankName && <Row label={t.withdrawals.viewDialog.bankName} value={withdrawal.bankName} />}
-              <Row label={t.withdrawals.viewDialog.accountName} value={withdrawal.accountName} />
-              <Row label={t.withdrawals.viewDialog.accountNumber} value={withdrawal.accountNumber} />
             </div>
 
             {(withdrawal.transferAccountType || withdrawal.transferAccountName || withdrawal.transferAccountNumber) && (

@@ -324,6 +324,7 @@ export default function WithdrawalsPage() {
     types: types ?? [],
     paymentAccounts: paymentAccounts ?? [],
     onView: setViewTarget,
+    showPayoutPreparation: true,
     canApprove: can("WITHDRAWALS.APPROVE"),
     canReject: can("WITHDRAWALS.REJECT"),
     onApprove: handleApprove,
@@ -431,6 +432,8 @@ export default function WithdrawalsPage() {
           withdrawal={viewTarget}
           open={viewTarget !== null}
           onOpenChange={(open) => !open && setViewTarget(null)}
+          payoutAccounts={can("WITHDRAWALS.APPROVE") ? paymentAccounts ?? [] : undefined}
+          canViewPayoutReceipt={can("WITHDRAWALS.BANK_EVIDENCE")}
         />
 
         <RejectWithdrawalDialog

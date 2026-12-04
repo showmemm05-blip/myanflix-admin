@@ -3,12 +3,13 @@
 import { format } from "date-fns";
 import Image from "next/image";
 import type { ColumnDef } from "@tanstack/react-table";
-import { ArrowUpRight, Check, Eye, ImageIcon, Loader2, X } from "lucide-react";
+import { ArrowUpRight, Check, Eye, ImageIcon, Loader2, Smartphone, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BankMatchBadge } from "@/components/shared/BankMatchBadge";
 import { RiskBadge } from "@/components/shared/RiskBadge";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { TransferAccountCell } from "@/components/withdrawals/TransferAccountCell";
+import { KBZPAY_ACCOUNT } from "@/components/withdrawals/PayoutPreparation";
 import { formatSignedKyat } from "@/lib/currency";
 import { toWithdrawalVerification, viewMatchStatus, viewRiskLevel, viewRiskReasons } from "@/lib/bank-verification";
 import { REVIEW_STATUS_TONE as STATUS_TONE } from "@/lib/status-tones";
@@ -25,6 +26,7 @@ export function getWithdrawalColumns({
   canApprove,
   canReject,
   onView,
+  showPayoutPreparation = false,
   onApprove,
   onReject,
   onTransferSaved,
@@ -40,6 +42,7 @@ export function getWithdrawalColumns({
   /** WITHDRAWALS.REJECT — a separate permission, so the two buttons gate apart. */
   canReject: boolean;
   onView: (withdrawal: Withdrawal) => void;
+  showPayoutPreparation?: boolean;
   onApprove: (withdrawal: Withdrawal) => void;
   onReject: (withdrawal: Withdrawal) => void;
   onTransferSaved: (withdrawal: Withdrawal) => void;
@@ -210,13 +213,19 @@ export function getWithdrawalColumns({
         const withdrawal = row.original;
         const isApproving = approvingId === withdrawal.id;
         return (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" variant="ghost" className="gap-1" onClick={() => onView(withdrawal)}>
               <Eye className="size-3.5" />
               {t.common.view}
             </Button>
             {withdrawal.status === "PENDING" && (
               <>
+                {canApprove && showPayoutPreparation && KBZPAY_ACCOUNT.test(withdrawal.accountType) && (
+                  <Button size="sm" className="gap-1" disabled={isApproving} onClick={() => onView(withdrawal)}>
+                    <Smartphone className="size-3.5" />
+                    {t.withdrawals.payoutPreparation.open}
+                  </Button>
+                )}
                 {canApprove && (
                   <Button
                     size="sm"
