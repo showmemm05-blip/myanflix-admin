@@ -24,6 +24,25 @@ import type { PaymentAccount, PaymentAccountType } from "@/types/payment-account
 import { toast } from "sonner";
 
 const TRANSACTION_CODE_PATTERN = /^[A-Za-z0-9]{6}$/;
+const YANGON_RECEIPT_CLOCK = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Yangon",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
+
+function receiptDateTime(occurredAt: string | null) {
+  const parsed = occurredAt ? Date.parse(occurredAt) : NaN;
+  if (!Number.isFinite(parsed)) return { date: "", time: "" };
+  const { year, month, day, hour, minute, second } = Object.fromEntries(
+    YANGON_RECEIPT_CLOCK.formatToParts(parsed).map(({ type, value }) => [type, value]),
+  );
+  return { date: `${year}-${month}-${day}`, time: `${hour}:${minute}:${second}` };
+}
 
 function accountLabel(account: PaymentAccount) {
   return account.subname ? `${account.type} — ${account.subname}` : account.type;
@@ -82,6 +101,12 @@ export function TransferAccountCell({
   }
 
   const hasSavedAccount = !!withdrawal.transferAccountType;
+  const receipt = withdrawal.payoutReceipt;
+  const savedReceiptDate = receipt &&
+    receipt.paymentAccountId === withdrawal.transferPaymentAccountId &&
+    receipt.transactionCode === withdrawal.transferTransactionCode?.toUpperCase()
+    ? receiptDateTime(receipt.occurredAt ?? (withdrawal.matchStatus === "MATCHED" ? withdrawal.transferTransactionAt : null)).date
+    : "";
   const accountItems = Object.fromEntries(accounts.map((a) => [a.id, accountLabel(a)]));
   const logoUrl = types.find((t) => t.value === withdrawal.transferAccountType)?.logoUrl ?? null;
   const canSave =
@@ -93,14 +118,21 @@ export function TransferAccountCell({
     TIME_OF_DAY_PATTERN.test(time.trim());
 
   const startEdit = () => {
-    setSelectedAccountId(withdrawal.transferPaymentAccountId);
-    setType(withdrawal.transferAccountType ?? "");
-    setSubname(withdrawal.transferAccountSubname ?? "");
-    setName(withdrawal.transferAccountName ?? "");
-    setNumber(withdrawal.transferAccountNumber ?? "");
-    setCode(withdrawal.transferTransactionCode ?? "");
-    setDate(initialDateValue(withdrawal.transferTransactionTime, withdrawal.approvedAt));
-    setTime(initialTimeValue(withdrawal.transferTransactionTime));
+    const receipt = hasSavedAccount ? null : withdrawal.payoutReceipt;
+    const receiptAccount = receipt && accounts.find((a) => a.id === receipt.paymentAccountId);
+    const matchedTime = withdrawal.matchStatus === "MATCHED" &&
+      withdrawal.transferTransactionCode?.toUpperCase() === receipt?.transactionCode
+      ? withdrawal.transferTransactionAt
+      : null;
+    const receiptClock = receipt ? receiptDateTime(receipt.occurredAt ?? matchedTime) : null;
+    setSelectedAccountId(receiptAccount ? receiptAccount.id : withdrawal.transferPaymentAccountId);
+    setType((receiptAccount ? receiptAccount.type : withdrawal.transferAccountType) ?? "");
+    setSubname((receiptAccount ? receiptAccount.subname : withdrawal.transferAccountSubname) ?? "");
+    setName((receiptAccount ? receiptAccount.accountName : withdrawal.transferAccountName) ?? "");
+    setNumber((receiptAccount ? receiptAccount.accountNumber : withdrawal.transferAccountNumber) ?? "");
+    setCode(receipt?.transactionCode ?? withdrawal.transferTransactionCode ?? "");
+    setDate(receiptClock?.date ?? (savedReceiptDate || initialDateValue(withdrawal.transferTransactionTime, withdrawal.approvedAt)));
+    setTime(receiptClock?.time ?? initialTimeValue(withdrawal.transferTransactionTime));
     setEditing(true);
   };
 
@@ -321,7 +353,8 @@ export function TransferAccountCell({
         {withdrawal.transferTransactionTime && (
           <span className="inline-flex items-center gap-1 text-muted-foreground" title={t.withdrawals.transferAccountCell.onlyTimeStoredTitle}>
             <Clock className="size-2.5 shrink-0" />
-            {formatSavedDisplay(withdrawal.transferTransactionTime, withdrawal.approvedAt)}
+            {previewDateTime(savedReceiptDate, withdrawal.transferTransactionTime) ??
+              formatSavedDisplay(withdrawal.transferTransactionTime, withdrawal.approvedAt)}
           </span>
         )}
       </div>

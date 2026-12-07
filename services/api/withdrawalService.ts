@@ -7,7 +7,7 @@ import type {
   VerificationFilter,
   VerificationReviewAction,
 } from "@/types/bank-verification";
-import type { Withdrawal, WithdrawalStatus } from "@/types/withdrawal";
+import type { PayoutPreparationState, PayoutReceiptSummary, Withdrawal, WithdrawalStatus } from "@/types/withdrawal";
 import type { MoneyQueueStats } from "@/types/money-stats";
 import { userLabelOr } from "@/lib/user-label";
 
@@ -20,6 +20,8 @@ interface BackendWithdrawal {
   accountNumber: string;
   bankName: string | null;
   status: WithdrawalStatus;
+  payoutState?: PayoutPreparationState | null;
+  payoutReceipt?: PayoutReceiptSummary | null;
   rejectionReason: string | null;
   approvedByUserId: string | null;
   approvedAt: string | null;
@@ -61,6 +63,8 @@ function mapWithdrawal(w: BackendWithdrawal): Withdrawal {
     accountNumber: w.accountNumber,
     bankName: w.bankName,
     status: w.status,
+    ...(w.payoutState !== undefined && { payoutState: w.payoutState }),
+    ...(w.payoutReceipt !== undefined && { payoutReceipt: w.payoutReceipt }),
     rejectionReason: w.rejectionReason,
     approvedByUserId: w.approvedByUserId,
     approvedAt: w.approvedAt,
@@ -99,7 +103,7 @@ export interface WithdrawalQuery extends PaginationParams {
 
 export interface PayoutPreparation {
   paymentAccountId: string;
-  state: "QUEUED" | "CHECKING" | "BLOCKED" | "READY" | "RECEIPT_SAVED";
+  state: PayoutPreparationState;
   reason: string | null;
   receiptTxCode: string | null;
   notes: string;

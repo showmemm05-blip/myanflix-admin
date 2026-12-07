@@ -1,8 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowDownToLine, CheckCircle2, Clock, Plus, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { RequirePermission } from "@/components/shared/RequirePermission";
@@ -30,6 +32,7 @@ import { getSocket, onResync } from "@/lib/socket";
 import { depositService, type DepositQuery } from "@/services/api/depositService";
 import { paymentAccountService } from "@/services/api/paymentAccountService";
 import { formatKyat } from "@/lib/currency";
+import { DEPOSIT_NOTIFICATION_PARAM } from "@/lib/deposit-notification-link";
 import { toDepositVerification, viewMatchStatus } from "@/lib/bank-verification";
 import {
   depositFromCreatedEvent,
@@ -64,6 +67,37 @@ interface DepositUpdatedEvent {
 }
 
 export default function DepositsPage() {
+  return <Suspense fallback={null}><DepositsRoute /></Suspense>;
+}
+
+function DepositsRoute() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const startPending = searchParams.get("status") === "pending";
+  const depositParam = searchParams.get(DEPOSIT_NOTIFICATION_PARAM);
+  const notificationDepositId = depositParam && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(depositParam)
+    ? depositParam
+    : null;
+
+  return (
+    <DepositsQueue
+      key={startPending ? "pending" : "default"}
+      startPending={startPending}
+      notificationDepositId={notificationDepositId}
+      closeNotification={() => {
+        const params = new URLSearchParams(searchParams);
+        params.delete(DEPOSIT_NOTIFICATION_PARAM);
+        router.replace(params.size ? `/deposits?${params}` : "/deposits", { scroll: false });
+      }}
+    />
+  );
+}
+
+function DepositsQueue({ startPending, notificationDepositId, closeNotification }: {
+  startPending: boolean;
+  notificationDepositId: string | null;
+  closeNotification: () => void;
+}) {
   const { can } = useRole();
   const canViewQueue = can("DEPOSITS.VIEW");
   const canRecordDeposit = can("DEPOSITS.CREATE");
@@ -72,11 +106,11 @@ export default function DepositsPage() {
   const now = useNow();
 
   // Default to TODAY so the page opens on the current day's activity.
-  const [range, setRange] = useState(() => ({ from: todayStr(), to: todayStr() }));
+  const [range, setRange] = useState(() => startPending ? { from: "", to: "" } : { from: todayStr(), to: todayStr() });
   // The bank-verification axis and the money-status tabs — both SERVER
   // filters now (H-24), so they narrow the whole queue, not one loaded page.
   const [verification, setVerification] = useState<VerificationFilter>("all");
-  const [statusFilter, setStatusFilter] = useState<StatusFilterValue>("ALL");
+  const [statusFilter, setStatusFilter] = useState<StatusFilterValue>(startPending ? "PENDING" : "ALL");
   const [page, setPage] = useState(1);
 
   // Server search over reference, payer name and the user's username /
@@ -149,7 +183,16 @@ export default function DepositsPage() {
   const [recordOpen, setRecordOpen] = useState(false);
   // The modal is keyed by id and re-reads the row from `activeDeposits` on
   // every render, so a `deposit.verification` push updates it while open.
-  const [verificationTargetId, setVerificationTargetId] = useState<string | null>(null);
+  const [rowTargetId, setVerificationTargetId] = useState<string | null>(null);
+  const verificationTargetId = notificationDepositId ?? rowTargetId;
+  const { data: linkedDeposit, isLoading: loadingLinkedDeposit, refetch: refetchLinkedDeposit } = useAsyncData(async () => {
+    if (!notificationDepositId || !canViewQueue) return null;
+    try {
+      return { id: notificationDepositId, deposit: await depositService.getOne(notificationDepositId) };
+    } catch {
+      return { id: notificationDepositId, deposit: null };
+    }
+  }, [notificationDepositId, canViewQueue]);
   // Approve on a SUSPICIOUS row goes through a confirm (with a note) first.
   const [approveSuspiciousTarget, setApproveSuspiciousTarget] = useState<Deposit | null>(null);
 
@@ -186,9 +229,15 @@ export default function DepositsPage() {
   );
 
   const verificationTarget = useMemo(
-    () => (verificationTargetId ? (activeDeposits.find((d) => d.id === verificationTargetId) ?? null) : null),
-    [activeDeposits, verificationTargetId]
+    () => activeDeposits.find((d) => d.id === verificationTargetId) ??
+      (linkedDeposit?.id === verificationTargetId ? linkedDeposit.deposit : null),
+    [activeDeposits, verificationTargetId, linkedDeposit]
   );
+  const linkedDepositFailed = !loadingLinkedDeposit && linkedDeposit?.id === notificationDepositId && !linkedDeposit.deposit;
+  const closeVerification = () => {
+    setVerificationTargetId(null);
+    if (notificationDepositId) closeNotification();
+  };
 
   useEffect(() => {
     if (!canViewQueue) return;
@@ -197,6 +246,7 @@ export default function DepositsPage() {
     const stopResync = onResync(() => {
       refetch();
       refetchStats();
+      if (notificationDepositId) refetchLinkedDeposit();
     });
     const socket = getSocket();
     if (!socket) return stopResync;
@@ -226,6 +276,7 @@ export default function DepositsPage() {
       // not on this page is simply ignored (it will carry the values when it
       // is next fetched). The verification tab counts move with it.
       refetchStats();
+      if (event.id === notificationDepositId) refetchLinkedDeposit();
       updateRows((rows) => rows.map((d) => (d.id === event.id ? mergeDepositVerification(d, event) : d)));
     };
 
@@ -236,6 +287,7 @@ export default function DepositsPage() {
       // this merge is a no-op there and only matters for cross-session sync.
       // A status change moves the cards, so the totals are re-read too.
       refetchStats();
+      if (event.id === notificationDepositId) refetchLinkedDeposit();
       updateRows((rows) =>
         rows.map((d) =>
           d.id === event.id
@@ -269,7 +321,7 @@ export default function DepositsPage() {
       socket.off("deposit.verification", handleVerification);
     };
 
-  }, [canViewQueue, verification, newRowFitsView, updateRows, refetch, refetchStats]);
+  }, [canViewQueue, verification, newRowFitsView, updateRows, refetch, refetchStats, notificationDepositId, refetchLinkedDeposit]);
 
   /** M-15/M-7: the typed amount next to the bank's, only when they differ. */
   const amountMismatchOf = (deposit: Deposit): AmountMismatch | null =>
@@ -293,6 +345,7 @@ export default function DepositsPage() {
       // (credit what the bank saw, with a reason) rides in the same request.
       const updated = await depositService.approve(deposit.id, amountOverride);
       updateRows((rows) => rows.map((d) => (d.id === updated.id ? { ...d, ...updated } : d)));
+      if (updated.id === notificationDepositId) refetchLinkedDeposit();
       refetchStats();
       setApproveSuspiciousTarget(null);
       toast.success(t.deposits.approvedToast, {
@@ -327,6 +380,7 @@ export default function DepositsPage() {
     try {
       const updated = await depositService.reviewVerification(verificationTarget.id, action, note);
       updateRows((rows) => rows.map((d) => (d.id === updated.id ? { ...d, ...updated } : d)));
+      if (updated.id === notificationDepositId) refetchLinkedDeposit();
       refetchStats();
       toast.success(t.verification.actions.reviewedToast);
     } catch (err) {
@@ -339,6 +393,7 @@ export default function DepositsPage() {
 
   const handleRejected = (updated: Deposit) => {
     updateRows((rows) => rows.map((d) => (d.id === updated.id ? { ...d, ...updated } : d)));
+    if (updated.id === notificationDepositId) refetchLinkedDeposit();
     refetchStats();
   };
 
@@ -498,11 +553,24 @@ export default function DepositsPage() {
           onRejected={handleRejected}
         />
 
+        {notificationDepositId && !verificationTarget && (
+          <Dialog open onOpenChange={(open) => !open && closeVerification()}>
+            <DialogContent>
+              <DialogTitle>{t.navbar.openDeposit}</DialogTitle>
+              <DialogDescription>
+                {linkedDepositFailed ? t.navbar.depositOpenFailed : t.navbar.openingDeposit}
+              </DialogDescription>
+              {linkedDepositFailed && (
+                <Button variant="outline" onClick={refetchLinkedDeposit}>{t.common.retry}</Button>
+              )}
+            </DialogContent>
+          </Dialog>
+        )}
         <VerificationDetailsDialog
           record={verificationTarget ? toDepositVerification(verificationTarget) : null}
           now={now}
-          open={verificationTargetId !== null}
-          onOpenChange={(open) => !open && setVerificationTargetId(null)}
+          open={verificationTargetId !== null && (!notificationDepositId || verificationTarget !== null)}
+          onOpenChange={(open) => !open && closeVerification()}
           paymentAccounts={paymentAccounts ?? []}
           types={types ?? []}
           canReview={can("DEPOSITS.EDIT")}

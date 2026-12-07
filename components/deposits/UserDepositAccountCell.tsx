@@ -171,14 +171,9 @@ export function UserDepositAccountCell({
         className="flex w-64 flex-col gap-2 rounded-md border border-border bg-secondary/10 p-2.5"
         onKeyDown={handleKeyDown}
       >
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-            {t.deposits.userAccountCell.heading}
-          </p>
-          <p className="text-[10px] text-muted-foreground">
-            {t.deposits.userAccountCell.subtext}
-          </p>
-        </div>
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          {t.deposits.userAccountCell.heading}
+        </p>
 
         <div className="flex flex-col gap-1">
           <Label className="text-[10px] font-normal text-muted-foreground">{t.deposits.userAccountCell.accountNameLabel}</Label>

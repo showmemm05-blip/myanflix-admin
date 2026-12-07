@@ -165,6 +165,11 @@ export function getWithdrawalColumns({
         return (
           <div className="flex flex-col gap-1">
             <StatusBadge label={withdrawal.status} tone={STATUS_TONE[withdrawal.status]} />
+            {withdrawal.payoutState && (
+              <span className={withdrawal.payoutState === "RECEIPT_SAVED" ? "text-xs text-success" : "text-xs text-muted-foreground"}>
+                {t.withdrawals.payoutPreparation.states[withdrawal.payoutState]}
+              </span>
+            )}
             {withdrawal.status === "REJECTED" && withdrawal.rejectionReason && (
               <span className="max-w-48 truncate text-xs text-muted-foreground" title={withdrawal.rejectionReason}>
                 {withdrawal.rejectionReason}
@@ -175,21 +180,26 @@ export function getWithdrawalColumns({
       },
     },
     {
-      // The bank side of the payout: the "You sent …" notification matched
-      // onto this row. A PENDING request has nothing to match yet, so the
-      // waiting hint only makes sense once staff approved it.
       id: "bankMatch",
       accessorFn: (row) => row.matchStatus,
       header: t.verification.columns.bankMatch,
       cell: ({ row }) => {
-        const record = toWithdrawalVerification(row.original);
+        const withdrawal = row.original;
+        const record = toWithdrawalVerification(withdrawal);
         const status = viewMatchStatus(record, clock);
-        // Badge only — the bank time and the "waiting" hint live in the
-        // Verification Details modal; here they doubled the column's width.
-        return (
-          <VerificationCell withdrawal={row.original}>
+        const bankMatch = (
+          <VerificationCell withdrawal={withdrawal}>
             <BankMatchBadge status={status} />
           </VerificationCell>
+        );
+        if (withdrawal.payoutState !== "RECEIPT_SAVED") return bankMatch;
+        return (
+          <div className="flex flex-col items-start gap-1">
+            <button type="button" className="rounded-md text-left hover:bg-accent/50" onClick={() => onView(withdrawal)}>
+              <StatusBadge label={t.withdrawals.payoutPreparation.receiptVerified} tone="success" />
+            </button>
+            {status !== "UNVERIFIED" && bankMatch}
+          </div>
         );
       },
     },

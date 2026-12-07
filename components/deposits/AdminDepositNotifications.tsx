@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useRole } from "@/lib/context/role-context";
 import { useLanguage } from "@/lib/context/language-context";
 import { getSocket } from "@/lib/socket";
 import { formatKyat } from "@/lib/currency";
 import { userLabel } from "@/lib/user-label";
+import { depositNotificationHref } from "@/lib/deposit-notification-link";
 import type { DepositCreatedEvent } from "@/lib/realtime-rows";
 
 /**
@@ -17,6 +19,7 @@ import type { DepositCreatedEvent } from "@/lib/realtime-rows";
  * when an admin happens to already be on that page.
  */
 export function AdminDepositNotifications() {
+  const router = useRouter();
   const { can } = useRole();
   // The toast mirrors the deposits queue, so it follows the same permission.
   const canReviewDeposits = can("DEPOSITS.VIEW");
@@ -34,6 +37,7 @@ export function AdminDepositNotifications() {
           formatKyat(event.amount),
           event.paymentMethod,
         ),
+        action: { label: t.navbar.openDeposit, onClick: () => router.push(depositNotificationHref(event.id)) },
       });
     };
 
@@ -41,7 +45,7 @@ export function AdminDepositNotifications() {
     return () => {
       socket.off("deposit.created", handleCreated);
     };
-  }, [canReviewDeposits, t]);
+  }, [canReviewDeposits, router, t]);
 
   return null;
 }

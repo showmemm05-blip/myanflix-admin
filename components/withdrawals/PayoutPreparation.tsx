@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { BankScreenshot } from "@/components/shared/BankScreenshot";
 import { useLanguage } from "@/lib/context/language-context";
 import { withdrawalService, type PayoutPreparation as Preparation } from "@/services/api/withdrawalService";
 import type { PaymentAccount } from "@/types/payment-account";
@@ -26,7 +27,7 @@ export function PayoutPreparation({ withdrawalId, accounts, canViewReceipt, pend
   const [statusUnavailable, setStatusUnavailable] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
-  const [receiptUrl, setReceiptUrl] = useState("");
+  const [showReceipt, setShowReceipt] = useState(false);
   const selectable = accounts.filter(account => account.isActive && KBZPAY_ACCOUNT.test(account.type));
   const accountId = selectedAccount ?? preparation?.paymentAccountId ?? "";
   const blocked = preparation?.state === "BLOCKED";
@@ -55,8 +56,6 @@ export function PayoutPreparation({ withdrawalId, accounts, canViewReceipt, pend
     return () => { active = false; clearTimeout(timer); };
   }, [withdrawalId]);
 
-  useEffect(() => () => { if (receiptUrl) URL.revokeObjectURL(receiptUrl); }, [receiptUrl]);
-
   const prepare = async () => {
     setSaving(true);
     setMessage("");
@@ -67,14 +66,6 @@ export function PayoutPreparation({ withdrawalId, accounts, canViewReceipt, pend
       setMessage(error instanceof Error ? error.message : copy.unavailable);
     } finally {
       setSaving(false);
-    }
-  };
-
-  const readReceipt = async () => {
-    try {
-      setReceiptUrl(URL.createObjectURL(await withdrawalService.getPayoutReceipt(withdrawalId)));
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : copy.unavailable);
     }
   };
 
@@ -110,8 +101,8 @@ export function PayoutPreparation({ withdrawalId, accounts, canViewReceipt, pend
         </div>
       )}
       {canViewReceipt && preparation?.state === "RECEIPT_SAVED" && (
-        receiptUrl ? <a href={receiptUrl} target="_blank" rel="noreferrer" className="text-sm underline">{copy.receipt}</a>
-          : <Button size="sm" variant="outline" onClick={() => void readReceipt()}>{copy.receipt}</Button>
+        showReceipt ? <BankScreenshot rowId={withdrawalId} load={() => withdrawalService.getPayoutReceipt(withdrawalId)} />
+          : <Button size="sm" variant="outline" onClick={() => setShowReceipt(true)}>{copy.receipt}</Button>
       )}
       {message && <p role="alert" className="text-xs text-warning">{message}</p>}
     </section>

@@ -3,13 +3,12 @@
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { formatDistanceToNow } from "date-fns";
-import { Bell, KeyRound, Languages, Menu, Search, Settings, UserRound } from "lucide-react";
+import { KeyRound, Languages, Menu, Search, Settings, UserRound } from "lucide-react";
 import { getPageTitle } from "@/lib/nav-config";
 import { useRole } from "@/lib/context/role-context";
 import { useSidebar } from "@/lib/context/sidebar-context";
 import { useLanguage } from "@/lib/context/language-context";
-import { useAdminNotifications } from "@/hooks/use-admin-notifications";
+import { AdminNotifications } from "@/components/navbar/AdminNotifications";
 import { Sidebar } from "@/components/sidebar/Sidebar";
 import { ChangePasswordDialog } from "@/components/settings/ChangePasswordDialog";
 import { RoleBadge } from "@/components/shared/RoleBadge";
@@ -26,14 +25,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { formatKyat } from "@/lib/currency";
 import { toast } from "sonner";
 
 export function Navbar() {
   const pathname = usePathname();
   const { currentUser, role, roleName } = useRole();
   const { mobileOpen, setMobileOpen } = useSidebar();
-  const { items: notifications, count: notificationCount, refresh: refreshNotifications } = useAdminNotifications();
   const { t, language, setLanguage } = useLanguage();
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
 
@@ -94,41 +91,7 @@ export function Navbar() {
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <DropdownMenu onOpenChange={(open) => open && refreshNotifications()}>
-        <DropdownMenuTrigger
-          render={<Button variant="ghost" size="icon" className="relative" aria-label={t.navbar.notifications} />}
-        >
-          <Bell className="size-5" />
-          {notificationCount > 0 && (
-            <span className="absolute right-2 top-2 flex size-2 rounded-full bg-primary" />
-          )}
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-80">
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>{t.navbar.depositsAwaitingReview}</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            {notifications.length === 0 ? (
-              <p className="px-2 py-3 text-center text-xs text-muted-foreground">{t.navbar.nothingPendingRightNow}</p>
-            ) : (
-              notifications.map((deposit) => (
-                <DropdownMenuItem
-                  key={deposit.id}
-                  className="flex-col items-start gap-0.5 py-2"
-                  render={<Link href="/deposits" />}
-                >
-                  <span className="text-sm font-medium">
-                    {deposit.userName} &middot; {formatKyat(deposit.amount)}
-                  </span>
-                  <span className="text-xs text-muted-foreground">{t.navbar.via(deposit.paymentMethod)}</span>
-                  <span className="text-[11px] text-muted-foreground/70">
-                    {formatDistanceToNow(new Date(deposit.createdAt), { addSuffix: true })}
-                  </span>
-                </DropdownMenuItem>
-              ))
-            )}
-          </DropdownMenuGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <AdminNotifications />
 
       <DropdownMenu>
         <DropdownMenuTrigger

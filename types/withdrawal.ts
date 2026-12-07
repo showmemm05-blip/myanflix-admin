@@ -1,6 +1,13 @@
 import type { BankMatchStatusView, BankRiskLevel, BankRiskReason } from "@/types/bank-verification";
 
 export type WithdrawalStatus = "PENDING" | "APPROVED" | "REJECTED";
+export type PayoutPreparationState = "QUEUED" | "CHECKING" | "BLOCKED" | "READY" | "NEEDS_REVIEW" | "RECEIPT_SAVED";
+
+export interface PayoutReceiptSummary {
+  paymentAccountId: string;
+  transactionCode: string;
+  occurredAt: string | null;
+}
 
 export interface Withdrawal {
   id: string;
@@ -25,6 +32,8 @@ export interface Withdrawal {
   /** The bank named on THIS request — null for non-bank methods and for requests made before we captured it. */
   bankName: string | null;
   status: WithdrawalStatus;
+  payoutState?: PayoutPreparationState | null;
+  payoutReceipt?: PayoutReceiptSummary | null;
   rejectionReason: string | null;
   approvedByUserId: string | null;
   approvedAt: string | null;

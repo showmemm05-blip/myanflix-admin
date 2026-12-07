@@ -14,6 +14,7 @@ import { VerificationDetailsDialog } from "@/components/shared/VerificationDetai
 import { ApproveSuspiciousDialog } from "@/components/shared/ApproveSuspiciousDialog";
 import { DateRangeFilter, todayStr, type DateRangeValue } from "@/components/shared/DateRangeFilter";
 import { getWithdrawalColumns } from "@/components/withdrawals/columns";
+import { KBZPAY_ACCOUNT } from "@/components/withdrawals/PayoutPreparation";
 import { RejectWithdrawalDialog } from "@/components/withdrawals/RejectWithdrawalDialog";
 import { ViewWithdrawalDialog } from "@/components/withdrawals/ViewWithdrawalDialog";
 import { useAsyncData } from "@/lib/hooks/use-async-data";
@@ -44,6 +45,7 @@ const STATS_REFETCH_DEBOUNCE_MS = 750;
 
 interface WithdrawalUpdatedEvent {
   id: string;
+  change: "status" | "transfer_account";
   status: Withdrawal["status"];
   amount: number;
   accountType: string;
@@ -130,6 +132,16 @@ export default function WithdrawalsPage() {
     () => (data && local?.base === data ? local.rows : data?.items ?? []),
     [data, local]
   );
+  const hasPendingPayout = activeWithdrawals.some((withdrawal) =>
+    withdrawal.payoutState === "READY" || withdrawal.payoutState === "CHECKING" || withdrawal.payoutState === "QUEUED" ||
+    (withdrawal.status === "PENDING" && withdrawal.payoutState !== "RECEIPT_SAVED" && KBZPAY_ACCOUNT.test(withdrawal.accountType)));
+  useEffect(() => {
+    if (!canViewQueue || !hasPendingPayout || isLoading) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) refetch();
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [canViewQueue, hasPendingPayout, isLoading, refetch]);
   const updateRows = useCallback(
     (change: (rows: Withdrawal[]) => Withdrawal[]) => {
       if (!data) return;
@@ -224,6 +236,7 @@ export default function WithdrawalsPage() {
       // this merge is a no-op there and only matters for cross-session sync.
       // A status change moves the cards, so the totals are re-read too.
       refetchStats();
+      if (event.change === "transfer_account") refetch();
       updateRows((rows) =>
         rows.map((w) =>
           w.id === event.id
