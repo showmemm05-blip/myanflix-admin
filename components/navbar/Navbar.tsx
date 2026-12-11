@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { KeyRound, Languages, Menu, Search, Settings, UserRound } from "lucide-react";
+import { KeyRound, Languages, Menu, Settings, UserRound } from "lucide-react";
 import { getPageTitle } from "@/lib/nav-config";
 import { useRole } from "@/lib/context/role-context";
 import { useSidebar } from "@/lib/context/sidebar-context";
@@ -14,7 +14,6 @@ import { ChangePasswordDialog } from "@/components/settings/ChangePasswordDialog
 import { RoleBadge } from "@/components/shared/RoleBadge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import {
   DropdownMenu,
@@ -25,7 +24,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { toast } from "sonner";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -58,17 +56,6 @@ export function Navbar() {
           {getPageTitle(pathname, t)}
         </h1>
         <RoleBadge role={role} label={roleName} className="hidden sm:inline-flex" />
-      </div>
-
-      <div className="relative hidden w-full max-w-xs lg:block">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          placeholder={t.navbar.searchPlaceholder}
-          className="bg-secondary/50 pl-9"
-          onKeyDown={(e) => {
-            if (e.key === "Enter") toast.info(t.navbar.searchNotWiredToast);
-          }}
-        />
       </div>
 
       <DropdownMenu>

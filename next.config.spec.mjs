@@ -2,7 +2,7 @@
 // Run with `npm test` (Node's built-in runner; Node strips the TS types in
 // next.config.ts on import, no extra tooling needed).
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import nextConfig, {
@@ -338,10 +338,12 @@ describe("CSP_CONNECT_SRC_EXTRA reaches the Docker build", () => {
       new URL(".env.example", here),
       "CSP_CONNECT_SRC_EXTRA",
     );
-    const backendValue = envValue(
+    const backendExample = [
       new URL("../backend/.env.example", here),
-      "MINIO_PUBLIC_ENDPOINT",
-    );
+      new URL("../myanflix-backend/.env.example", here),
+    ].find((file) => existsSync(file));
+    assert.ok(backendExample, "The backend checkout's .env.example is required");
+    const backendValue = envValue(backendExample, "MINIO_PUBLIC_ENDPOINT");
     const origins = extraConnectOrigins(adminValue);
     assert.equal(origins.length, 1, "exactly one valid origin");
     assert.equal(origins[0], new URL(backendValue).origin);
