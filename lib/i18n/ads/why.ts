@@ -35,11 +35,9 @@ export const whyEn = {
     VIDEO: "It hasn’t played yet.",
     CORNER: "It hasn’t appeared yet.",
   },
-  hint: "If you didn’t see it yourself, one of the viewer rules below is the likely reason.",
   unknownHint: "The Ad settings haven’t loaded yet, so they aren’t checked here.",
   yourSettings: "Your settings",
   viewerHeading: "Things that depend on the viewer and the movie",
-  likelyHeading: "Most likely reason you didn’t see it",
   testHeading: "How to test it yourself",
   /** The ✓ / ✗ lines, in adHealth.ts `checksOf` order. */
   checks: {
@@ -182,32 +180,6 @@ export const whyEn = {
       "Most changes reach viewers the next time they open a movie. Turning an ad or ad breaks off also applies to the breaks still to come.",
   },
   /**
-   * The same rules said to the owner who tested it himself — the
-   * "Most likely reason you didn't see it" box (adHealth.ts `likelyReason`).
-   */
-  likely: {
-    BREAK_MEMORY: (hours: number) =>
-      `Each ad break plays only once for the same person in the same movie. If you watch that movie again within ${hours} hours, you don’t get those breaks again.`,
-    PER_DAY: {
-      VIDEO: (times: number) =>
-        times === 1
-          ? "Each viewer sees it at most once a day, and your own test views count too — you may have used it up today."
-          : `Each viewer sees it at most ${times} times a day, and your own test views count too — you may have used them up today.`,
-      CORNER: (times: number) =>
-        times === 1
-          ? "Each viewer sees it in at most 1 movie a day, and your own test views count too — you may have used it up today."
-          : `Each viewer sees it in at most ${times} movies a day, and your own test views count too — you may have used them up today.`,
-    },
-    WAIT: (time: string) =>
-      `After you see it, it waits ${time} before showing to you again — your own test views count too.`,
-    AUDIENCE:
-      "Ad breaks and corner pictures are only for people without Premium. If your account has an active Premium plan, you don’t get them.",
-    SHARING:
-      "Other ads can play in the same place. The one with the higher “goes first” number plays, and ads with the same number take turns — you may have got another ad instead.",
-    CORNER_FIRST: (after: string, upTo: string) =>
-      `The picture appears only after ${after} of real watching — skipping forward doesn’t count, and movies of ${upTo} or less never show it.`,
-  },
-  /**
    * “How to test it yourself”, one sentence per step of adHealth.ts
    * `AdTestPlan`. `longer` is "5 min", or `intervalPlus` for a break test
    * while the interval is unknown or breaks are off. `hours` is set only for
@@ -249,9 +221,9 @@ export const whyMm = {
   title: (name: string) => `ကြည့်သူများ “${name}” ကို မြင်ရမလား`,
   back: "နောက်သို့",
   verdict: {
-    CAN_SHOW: "မြင်ရပါမည် — ဤကြော်ငြာကို ယခု ပြနိုင်သည်။",
+    CAN_SHOW: "ဤကြော်ငြာ ယခု ပြနိုင်ပါသည်။",
     NOT_NOW: (count: number) => `ယခု မပြနိုင်သေးပါ — ပြင်ရန် ${count} ချက် ရှိသည်။`,
-    UNKNOWN: "ကြော်ငြာ ကိုယ်တိုင်တွင် ပြင်ရန် မရှိပါ။",
+    UNKNOWN: "ကြော်ငြာတွင် ပြင်စရာ မရှိပါ။",
   },
   played: {
     VIDEO: (_count: number, shown: string) => `ယခုထိ ${shown} ကြိမ် ဖွင့်ပြခဲ့ပြီး ဖြစ်သည်။`,
@@ -261,11 +233,9 @@ export const whyMm = {
     VIDEO: "မဖွင့်ပြရသေးပါ။",
     CORNER: "မပေါ်ရသေးပါ။",
   },
-  hint: "သင်ကိုယ်တိုင် မမြင်ခဲ့ရလျှင် အောက်ပါ ကြည့်သူဆိုင်ရာ စည်းမျဉ်း တစ်ခုခုကြောင့် ဖြစ်နိုင်သည်။",
-  unknownHint: "ကြော်ငြာ ဆက်တင် မဖွင့်ရသေးသဖြင့် ဤနေရာတွင် မစစ်ရသေးပါ။",
+  unknownHint: "ကြော်ငြာဆက်တင် မရသေး၍ မစစ်ရသေးပါ။",
   yourSettings: "သင့် ဆက်တင်များ",
   viewerHeading: "ကြည့်သူနှင့် ရုပ်ရှင်ပေါ် မူတည်သည့် အချက်များ",
-  likelyHeading: "သင် မမြင်ခဲ့ရသည့် အဖြစ်နိုင်ဆုံး အကြောင်းရင်း",
   testHeading: "ကိုယ်တိုင် စမ်းကြည့်နည်း",
   checks: {
     ALL_ADS: {
@@ -312,7 +282,7 @@ export const whyMm = {
       breaks: (every: string) => `ရုပ်ရှင်ကို ${every} ကြည့်ပြီးတိုင်း ကြားဖြတ်ကြော်ငြာ အဖြစ် ပြသည်။`,
       both: (every: string) =>
         `ရုပ်ရှင် မစမီ ပြပြီး ရုပ်ရှင်ကို ${every} ကြည့်ပြီးတိုင်း ကြားဖြတ်ကြော်ငြာ အဖြစ်လည်း ပြသည်။`,
-      bothBreaksOff: "ရုပ်ရှင် မစမီ ပြသည်။ ကြားဖြတ်ကြော်ငြာကို ပိတ်ထားသဖြင့် ယခုအချိန်တွင် ကြားဖြတ်ကြော်ငြာ အဖြစ် မပြပါ။",
+      bothBreaksOff: "ရုပ်ရှင်မစမီ ပြသည်။ ကြားဖြတ်ကြော်ငြာ ပိတ်ထား၍ ကြားဖြတ်ချိန်တွင် မပြပါ။",
       blocked: "ကြားဖြတ်ကြော်ငြာ အချိန်တွင်သာ ပြပြီး ကြားဖြတ်ကြော်ငြာကို ပိတ်ထားသည်။",
     },
   },
@@ -376,24 +346,6 @@ export const whyMm = {
     CORNER_CLOSE: "ကြည့်သူက ✕ ဖြင့် ပိတ်လိုက်လျှင် ထိုကြည့်မှု၏ ကျန်အချိန်အတွင်း ပြန်မပေါ်တော့ပါ။",
     NEXT_OPEN:
       "ပြောင်းလဲမှု အများစုသည် ကြည့်သူများ နောက်တစ်ကြိမ် ရုပ်ရှင်ဖွင့်မှ သက်ရောက်သည်။ ကြော်ငြာ တစ်ခု သို့မဟုတ် ကြားဖြတ်ကြော်ငြာကို ပိတ်လိုက်လျှင် ကျန်ရှိသော ကြားဖြတ်ကြော်ငြာများတွင်လည်း သက်ရောက်သည်။",
-  },
-  likely: {
-    BREAK_MEMORY: (hours: number) =>
-      `ကြားဖြတ်ကြော်ငြာ တစ်ခုစီကို လူတစ်ဦးသည် ရုပ်ရှင်တစ်ကားတည်းတွင် တစ်ကြိမ်သာ မြင်ရသည်။ ထိုရုပ်ရှင်ကို ${hours} နာရီအတွင်း ပြန်ကြည့်လျှင် ထိုကြားဖြတ်ကြော်ငြာများကို သင် ထပ်မမြင်ရပါ။`,
-    PER_DAY: {
-      VIDEO: (times: number) =>
-        `ကြည့်သူတစ်ဦးသည် တစ်ရက်လျှင် အများဆုံး ${times} ကြိမ်သာ မြင်ရပြီး သင်ကိုယ်တိုင် စမ်းကြည့်ခြင်းများကိုလည်း ရေတွက်သည် — ယနေ့အတွက် ကုန်သွားပြီ ဖြစ်နိုင်သည်။`,
-      CORNER: (times: number) =>
-        `ကြည့်သူတစ်ဦးသည် တစ်ရက်လျှင် ရုပ်ရှင် အများဆုံး ${times} ကားတွင်သာ မြင်ရပြီး သင်ကိုယ်တိုင် စမ်းကြည့်ခြင်းများကိုလည်း ရေတွက်သည် — ယနေ့အတွက် ကုန်သွားပြီ ဖြစ်နိုင်သည်။`,
-    },
-    WAIT: (time: string) =>
-      `သင် မြင်ပြီးလျှင် ${time} ကြာမှ သင့်ကို ထပ်ပြသည် — သင်ကိုယ်တိုင် စမ်းကြည့်ခြင်းများကိုလည်း ရေတွက်ပါသည်။`,
-    AUDIENCE:
-      "ကြားဖြတ်ကြော်ငြာနှင့် ထောင့်ပုံ ကြော်ငြာကို Premium မရှိသူများသာ မြင်ရသည်။ သင့်အကောင့်တွင် Premium အစီအစဉ် သက်တမ်းရှိလျှင် မမြင်ရပါ။",
-    SHARING:
-      "နေရာတစ်ခုတည်းတွင် အခြား ကြော်ငြာများလည်း ပြနိုင်သည်။ “အရင်ပြမည့် နံပါတ်” မြင့်သော ကြော်ငြာကို ပြပြီး နံပါတ် တူသော ကြော်ငြာများသည် အလှည့်ကျ ပြသည် — သင် အခြား ကြော်ငြာ တစ်ခုကို မြင်ခဲ့ရခြင်း ဖြစ်နိုင်သည်။",
-    CORNER_FIRST: (after: string, upTo: string) =>
-      `ပုံသည် တကယ် ${after} ကြည့်ပြီးမှသာ ပေါ်သည် — ရှေ့သို့ ကျော်ကြည့်ခြင်းကို မရေတွက်ပါ။ ${upTo}နှင့်အောက် ရုပ်ရှင်များတွင် လုံးဝ မပေါ်ပါ။`,
   },
   test: {
     fixFirst: (count: number) => `အပေါ်ရှိ အချက် ${count} ချက်ကို အရင် ပြင်ပါ။`,

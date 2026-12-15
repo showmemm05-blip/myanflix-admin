@@ -99,7 +99,6 @@ export const sharedEn = {
   next: "Next",
   save: "Save",
   optional: "optional",
-  recommended: "Recommended",
   /** The (?) button's name for screen readers (components/ads/HelpTip.tsx). */
   helpAbout: (topic: string) => `What does “${topic}” mean?`,
 };
@@ -121,10 +120,10 @@ export const sharedMm = {
   slots: {
     before: "ရုပ်ရှင် မစမီ",
     breaks: "ကြားဖြတ်ကြော်ငြာ အချိန်တွင်",
-    both: "ရုပ်ရှင် မစမီနှင့် ကြားဖြတ်ကြော်ငြာ အချိန်တွင်",
+    both: "ရုပ်ရှင်မစမီနှင့် ကြားဖြတ်ချိန်",
   },
   movies: {
-    all: "ရုပ်ရှင်အားလုံးနှင့် ဇာတ်လမ်းတွဲ အပိုင်းအားလုံး",
+    all: "ရုပ်ရှင်နှင့် ဇာတ်လမ်းတွဲအပိုင်း အားလုံး",
     chosen: (count: number) => `ရွေးထားသော ရုပ်ရှင် ${count} ကား`,
   },
   statusLabels: {
@@ -141,7 +140,7 @@ export const sharedMm = {
     SHOWING_UNCHECKED: "ဆက်တင် မစစ်ရသေးပါ",
   },
   statusSentences: {
-    NEEDS_VIDEO: "ပြနိုင်ရန် ဗီဒီယို အရင်ထည့်ပါ။",
+    NEEDS_VIDEO: "ကြော်ငြာပြရန် ဗီဒီယို အရင်ထည့်ပါ။",
     NEEDS_PICTURE: "ပြနိုင်ရန် ပုံ အရင်ထည့်ပါ။",
     OFF: "သိမ်းထားသော်လည်း ကြည့်သူများ မမြင်ရပါ။",
     ENDED: (date: string) => `${date} တွင် ပြီးဆုံးခဲ့သည်။ ထပ်ပြလိုပါက ပြီးမည့်ရက်ကို ပြောင်းပါ။`,
@@ -181,6 +180,5 @@ export const sharedMm = {
   next: "ရှေ့သို့",
   save: "သိမ်းမည်",
   optional: "မထည့်လည်း ရသည်",
-  recommended: "အကြံပြုထားသည်",
   helpAbout: (topic: string) => `“${topic}” ဆိုတာ ဘာလဲ`,
 } satisfies typeof sharedEn;

@@ -6,12 +6,11 @@ import { ArrowDownLeft, Check, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BankMatchBadge } from "@/components/shared/BankMatchBadge";
 import { RiskBadge } from "@/components/shared/RiskBadge";
-import { StatusBadge } from "@/components/shared/StatusBadge";
+import { PaymentStatusBadge } from "@/components/shared/PaymentStatusBadge";
 import { ReceivingAccountCell } from "@/components/deposits/ReceivingAccountCell";
 import { UserDepositAccountCell } from "@/components/deposits/UserDepositAccountCell";
 import { formatSignedKyat } from "@/lib/currency";
-import { toDepositVerification, viewMatchStatus, viewRiskLevel, viewRiskReasons } from "@/lib/bank-verification";
-import { REVIEW_STATUS_TONE as STATUS_TONE } from "@/lib/status-tones";
+import { bankMatchBadgeStatus, toDepositVerification, viewRiskLevel, viewRiskReasons } from "@/lib/bank-verification";
 import { formatLocalPhone } from "@/lib/phone";
 import { matchesUserSearch } from "@/lib/user-search";
 import type { TranslationShape } from "@/lib/i18n/translations";
@@ -152,7 +151,7 @@ export function getDepositColumns({
         const deposit = row.original;
         return (
           <div className="flex flex-col gap-1">
-            <StatusBadge label={deposit.status} tone={STATUS_TONE[deposit.status]} />
+            <PaymentStatusBadge status={deposit.status} />
             {deposit.status === "REJECTED" && deposit.rejectionReason && (
               <span className="max-w-48 truncate text-xs text-muted-foreground" title={deposit.rejectionReason}>
                 {deposit.rejectionReason}
@@ -167,11 +166,10 @@ export function getDepositColumns({
       // NO_BANK_TRANSACTION is derived at render time (viewMatchStatus), so
       // a row crossing the 24 h line flips without any fetch.
       id: "bankMatch",
-      accessorFn: (row) => row.matchStatus,
+      accessorFn: (row) => bankMatchBadgeStatus(toDepositVerification(row), clock),
       header: t.verification.columns.bankMatch,
       cell: ({ row }) => {
-        const record = toDepositVerification(row.original);
-        const status = viewMatchStatus(record, clock);
+        const status = bankMatchBadgeStatus(toDepositVerification(row.original), clock);
         // Badge only — the bank time and the "waiting" hint live in the
         // Verification Details modal; here they doubled the column's width.
         return (
@@ -187,9 +185,13 @@ export function getDepositColumns({
       header: t.verification.columns.risk,
       cell: ({ row }) => {
         const record = toDepositVerification(row.original);
+        const reasons = viewRiskReasons(record, clock);
         return (
           <VerificationCell deposit={row.original}>
-            <RiskBadge level={viewRiskLevel(record, clock)} reasons={viewRiskReasons(record, clock)} />
+            <RiskBadge level={viewRiskLevel(record, clock)} reasons={reasons} />
+            {reasons.includes("COUNTERPARTY_MISMATCH") && (
+              <span className="text-xs font-medium text-warning">{t.verification.risk.senderNameMismatch}</span>
+            )}
           </VerificationCell>
         );
       },

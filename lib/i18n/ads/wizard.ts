@@ -160,9 +160,9 @@ export const wizardEn = {
     moving: "moving",
     reading: "reading…",
     unreadable: "can’t be read",
-    hint: "A PNG, JPG, WebP or GIF picture, up to 3 MB. It shows small — at most a quarter of the screen’s width — so a wide, short picture with big text works best. Animated GIFs keep moving.",
+    hint: "PNG, JPG, WebP or GIF, up to 3 MB. The picture takes up at most a quarter of the screen’s width. Animated GIFs keep moving.",
     gifHeavy:
-      "This GIF is over 1 MB. It may load slowly on phones and use up viewers’ data — a smaller file is better.",
+      "This GIF is over 1 MB. It may load slowly on phones and use more mobile data.",
   },
   /** components/ads/CornerPreview.tsx */
   preview: {
@@ -537,10 +537,10 @@ export const wizardMm = {
   },
   closeConfirm: {
     title: "မသိမ်းဘဲ ပိတ်မလား။",
-    description: "ဤကြော်ငြာတွင် ပြင်ထားသည်များ ပျောက်သွားပါမည်။",
+    description: "ဤကြော်ငြာတွင် ပြင်ထားသမျှ ပျောက်မည်။",
     savedTitle: "ယခု ပိတ်မလား။",
     savedDescription:
-      "ကြော်ငြာကို စာရင်းထဲတွင် ပိတ်ထားလျက် သိမ်းပြီး ဖြစ်သည်။ ထို့နောက် ပြင်ထားသည်များနှင့် တင်ရန် ကျန်နေသော ဗီဒီယို သို့မဟုတ် ပုံသာ ပျောက်သွားပါမည်။",
+      "ကြော်ငြာကို ပိတ်ထားသည့်အတိုင်း စာရင်းတွင် သိမ်းပြီးပါပြီ။ နောက်မှ ပြင်ထားချက်နှင့် တင်ရန်ကျန်သော ဗီဒီယို သို့မဟုတ် ပုံသာ ပျောက်မည်။",
     videoKept: "ဗီဒီယို အသစ်သည် ဤကြော်ငြာတွင် ရောက်ရှိပြီး ဆက်ရှိနေပါမည်။ အခြား ပြင်ထားသည်များသာ ပျောက်သွားပါမည်။",
     pictureKept: "ပုံ အသစ်သည် ဤကြော်ငြာတွင် ရောက်ရှိပြီး ဆက်ရှိနေပါမည်။ အခြား ပြင်ထားသည်များသာ ပျောက်သွားပါမည်။",
     confirm: "မသိမ်းဘဲ ပိတ်မည်",
@@ -559,9 +559,9 @@ export const wizardMm = {
   type: {
     groupLabel: "ကြော်ငြာ အမျိုးအစား",
     descriptions: {
-      VIDEO: "ရုပ်ရှင် မစမီ သို့မဟုတ် ကြားဖြတ်ကြော်ငြာ အချိန်တွင် ပြမည့် ဗီဒီယို အတို။",
+      VIDEO: "ရုပ်ရှင်မစမီ သို့မဟုတ် ကြားဖြတ်ချိန်တွင် ပြမည့် ဗီဒီယိုတို။",
       CORNER:
-        "ရုပ်ရှင် ပြနေစဉ် မျက်နှာပြင် ထောင့်တွင် ပေါ်မည့် ပုံအသေး။ ကြည့်သူများ နှိပ်လျှင် သင့်ဝက်ဘ်စာမျက်နှာ ပွင့်ပါမည်။",
+        "ရုပ်ရှင်ကြည့်စဉ် ထောင့်တွင် ပေါ်မည့် ပုံအသေး။ နှိပ်လျှင် သင့်ဝက်ဘ်စာမျက်နှာ ပွင့်မည်။",
     },
     theMovie: "ရုပ်ရှင်",
     fixedNote: "သိမ်းပြီးနောက် အမျိုးအစားကို ပြောင်း၍ မရပါ။",
@@ -595,7 +595,7 @@ export const wizardMm = {
     meta: (length: string, size: string) => `${length} ကြာ · ${size}`,
     measuring: "ကြာချိန် ဖတ်နေသည်…",
     lengthUnknown: "ကြာချိန်ကို ဤနေရာတွင် ဖတ်၍ မရပါ — ဆာဗာက တိုင်းပါမည်",
-    hint: "MP4 ဗီဒီယိုဖိုင်၊ အများဆုံး 200 MB နှင့် 10 မိနစ်။ တင်ထားသည့်အတိုင်း အတိအကျ ပြပါမည်။",
+    hint: "MP4၊ အများဆုံး 200 MB နှင့် 10 မိနစ်။ တင်ထားသည့်အတိုင်း ပြမည်။",
   },
   picture: {
     label: "ပုံ",
@@ -609,9 +609,9 @@ export const wizardMm = {
     moving: "လှုပ်ရှားသည်",
     reading: "ဖတ်နေသည်…",
     unreadable: "ဖတ်၍ မရပါ",
-    hint: "PNG, JPG, WebP သို့မဟုတ် GIF ပုံ၊ အများဆုံး 3 MB။ မျက်နှာပြင် အကျယ်၏ လေးပုံတစ်ပုံထက် မကျော်ဘဲ သေးသေးလေး ပြသဖြင့် စာလုံးကြီးကြီး ပါသော အလျားရှည်ပြီး အမြင့်နိမ့်သည့် ပုံက အကောင်းဆုံး ဖြစ်သည်။ လှုပ်ရှားသော GIF များ ဆက်လှုပ်နေပါမည်။",
+    hint: "PNG, JPG, WebP သို့မဟုတ် GIF၊ အများဆုံး 3 MB။ မျက်နှာပြင်အကျယ် ¼ အထိသာ ပြမည်။ လှုပ်ရှားသော GIF များ ဆက်လှုပ်နေမည်။",
     gifHeavy:
-      "ဤ GIF သည် 1 MB ထက် ကြီးပါသည်။ ဖုန်းများတွင် နှေးနိုင်ပြီး ကြည့်သူများ၏ ဒေတာ ကုန်နိုင်သဖြင့် ဖိုင်အသေးက ပိုကောင်းပါသည်။",
+      "ဤ GIF သည် 1 MB ထက် ကြီးပါသည်။ ဖုန်းများတွင် ဖွင့်ရန် ကြာနိုင်ပြီး မိုဘိုင်းဒေတာ ပိုသုံးနိုင်ပါသည်။",
   },
   preview: {
     label: "ထောင့်ပုံ ကြော်ငြာ ပါသော ရုပ်ရှင်၏ နမူနာ",
@@ -626,10 +626,10 @@ export const wizardMm = {
   where: {
     groupLabel: "ပြမည့်နေရာ",
     options: {
-      BEFORE: { title: "ရုပ်ရှင် မစမီ", description: "ရုပ်ရှင် စဖွင့်တိုင်း တစ်ကြိမ် ပြပါမည်။" },
+      BEFORE: { title: "ရုပ်ရှင် မစမီ", description: "ရုပ်ရှင် စဖွင့်တိုင်း တစ်ကြိမ် ပြမည်။" },
       BREAKS: {
         title: "ကြားဖြတ်ကြော်ငြာ အချိန်တွင်",
-        description: "ရုပ်ရှင်ကို ကြားဖြတ်ကြော်ငြာအတွက် ခဏရပ်သည့်အခါ ပြပါမည်။",
+        description: "ရုပ်ရှင် ခဏရပ်သည့် ကြားဖြတ်ချိန်တွင် ပြမည်။",
       },
       BOTH: { title: "နှစ်ခုလုံး", description: "ရုပ်ရှင် မစမီနှင့် ကြားဖြတ်ကြော်ငြာ အချိန်တွင်။" },
     },

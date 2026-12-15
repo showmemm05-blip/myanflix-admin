@@ -8,9 +8,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { StatusBadge } from "@/components/shared/StatusBadge";
+import { PaymentStatusBadge } from "@/components/shared/PaymentStatusBadge";
 import { formatKyat } from "@/lib/currency";
-import { REVIEW_STATUS_TONE as STATUS_TONE } from "@/lib/status-tones";
 import { formatLocalPhone } from "@/lib/phone";
 import { useLanguage } from "@/lib/context/language-context";
 import type { Withdrawal } from "@/types/withdrawal";
@@ -90,7 +89,7 @@ export function ViewWithdrawalDialog({
               )}
               <Row
                 label={t.withdrawals.viewDialog.status}
-                value={<StatusBadge label={withdrawal.status} tone={STATUS_TONE[withdrawal.status]} />}
+                value={<PaymentStatusBadge status={withdrawal.status} />}
               />
               <Row label={t.withdrawals.viewDialog.requested} value={format(new Date(withdrawal.createdAt), "d MMM yyyy, HH:mm:ss")} />
               {withdrawal.approvedAt && (

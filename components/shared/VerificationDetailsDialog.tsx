@@ -7,7 +7,6 @@ import {
   Camera,
   Check,
   Landmark,
-  Lightbulb,
   ListChecks,
   Loader2,
   ShieldAlert,
@@ -15,7 +14,6 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -33,17 +31,14 @@ import { RiskBadge } from "@/components/shared/RiskBadge";
 import { useLanguage } from "@/lib/context/language-context";
 import { formatKyat } from "@/lib/currency";
 import {
+  bankMatchBadgeStatus,
   formatDurationMs,
   timeGapMs,
-  viewMatchStatus,
   viewRiskLevel,
   viewRiskReasons,
   type VerificationRecord,
 } from "@/lib/bank-verification";
-import type {
-  BankMatchStatusView,
-  VerificationReviewAction,
-} from "@/types/bank-verification";
+import type { VerificationReviewAction } from "@/types/bank-verification";
 import type {
   PaymentAccount,
   PaymentAccountType,
@@ -199,7 +194,7 @@ export function VerificationDetailsDialog({
   }
 
   const isDeposit = record.kind === "deposit";
-  const status = viewMatchStatus(record, now);
+  const status = bankMatchBadgeStatus(record, now);
   const reasons = viewRiskReasons(record, now);
   const riskLevel = viewRiskLevel(record, now);
   const bankSeen = record.bankCheckedAt !== null;
@@ -226,7 +221,6 @@ export function VerificationDetailsDialog({
       ? null
       : record.userName;
 
-  const suggested = suggestedText(status, isDeposit, t.verification.suggested);
   const gapText =
     gap === null
       ? null
@@ -419,20 +413,6 @@ export function VerificationDetailsDialog({
             )}
           </Section>
 
-          <Alert
-            variant={
-              status === "SUSPICIOUS" || status === "NO_BANK_TRANSACTION"
-                ? "destructive"
-                : "default"
-            }
-          >
-            <Lightbulb />
-            <AlertDescription>
-              <span className="font-medium">{m.suggestedAction}:</span>{" "}
-              {suggested}
-            </AlertDescription>
-          </Alert>
-
           <Section title={m.screenshotSection} icon={Camera}>
             {record.hasBankScreenshot ? (
               canViewScreenshot ? (
@@ -570,23 +550,4 @@ export function VerificationDetailsDialog({
       </DialogContent>
     </Dialog>
   );
-}
-
-function suggestedText(
-  status: BankMatchStatusView,
-  isDeposit: boolean,
-  s: ReturnType<typeof useLanguage>["t"]["verification"]["suggested"],
-): string {
-  switch (status) {
-    case "MATCHED":
-      return isDeposit ? s.matched : s.withdrawalMatched;
-    case "SUSPICIOUS":
-      return isDeposit ? s.suspicious : s.withdrawalSuspicious;
-    case "PENDING_REVIEW":
-      return isDeposit ? s.pendingReview : s.withdrawalPendingReview;
-    case "NO_BANK_TRANSACTION":
-      return isDeposit ? s.noBank : s.withdrawalNoBank;
-    case "UNVERIFIED":
-      return isDeposit ? s.awaiting : s.withdrawalAwaiting;
-  }
 }

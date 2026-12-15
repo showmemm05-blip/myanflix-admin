@@ -8,15 +8,15 @@ import { Button } from "@/components/ui/button";
 import { BankMatchBadge } from "@/components/shared/BankMatchBadge";
 import { RiskBadge } from "@/components/shared/RiskBadge";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { PaymentStatusBadge } from "@/components/shared/PaymentStatusBadge";
 import { TransferAccountCell } from "@/components/withdrawals/TransferAccountCell";
 import { KBZPAY_ACCOUNT } from "@/components/withdrawals/PayoutPreparation";
 import { formatSignedKyat } from "@/lib/currency";
 import { toWithdrawalVerification, viewMatchStatus, viewRiskLevel, viewRiskReasons } from "@/lib/bank-verification";
-import { REVIEW_STATUS_TONE as STATUS_TONE } from "@/lib/status-tones";
 import { formatLocalPhone } from "@/lib/phone";
 import { matchesUserSearch } from "@/lib/user-search";
 import type { TranslationShape } from "@/lib/i18n/translations";
-import type { Withdrawal } from "@/types/withdrawal";
+import { payoutControlsSettlement, type Withdrawal } from "@/types/withdrawal";
 import type { PaymentAccount, PaymentAccountType } from "@/types/payment-account";
 
 export function getWithdrawalColumns({
@@ -164,7 +164,7 @@ export function getWithdrawalColumns({
         const withdrawal = row.original;
         return (
           <div className="flex flex-col gap-1">
-            <StatusBadge label={withdrawal.status} tone={STATUS_TONE[withdrawal.status]} />
+            <PaymentStatusBadge status={withdrawal.status} />
             {withdrawal.payoutState && (
               <span className={withdrawal.payoutState === "RECEIPT_SAVED" ? "text-xs text-success" : "text-xs text-muted-foreground"}>
                 {t.withdrawals.payoutPreparation.states[withdrawal.payoutState]}
@@ -222,6 +222,7 @@ export function getWithdrawalColumns({
       cell: ({ row }) => {
         const withdrawal = row.original;
         const isApproving = approvingId === withdrawal.id;
+        const canSettleManually = !payoutControlsSettlement(withdrawal.payoutState);
         return (
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" variant="ghost" className="gap-1" onClick={() => onView(withdrawal)}>
@@ -236,7 +237,7 @@ export function getWithdrawalColumns({
                     {t.withdrawals.payoutPreparation.open}
                   </Button>
                 )}
-                {canApprove && (
+                {canApprove && canSettleManually && (
                   <Button
                     size="sm"
                     variant="outline"
@@ -252,7 +253,7 @@ export function getWithdrawalColumns({
                     {t.common.approve}
                   </Button>
                 )}
-                {canReject && (
+                {canReject && canSettleManually && (
                   <Button size="sm" variant="outline" className="gap-1" disabled={isApproving} onClick={() => onReject(withdrawal)}>
                     <X className="size-3.5 text-destructive" />
                     {t.common.reject}

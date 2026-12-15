@@ -8,7 +8,7 @@ import { AD_TARGET_TYPES, type AdTargetType } from "@/types/ad";
 
 /**
  * Step 4 (the `Wiz4Movies` and `WizProblem` boards): every movie and
- * episode (recommended — it covers what is added later), or only the movies
+ * episode, or only the movies
  * ticked in the picker. Chosen movies never include series episodes: the
  * staff movie list leaves them out, and the card says so.
  */
@@ -29,7 +29,6 @@ export function MoviesStep({ state, set, disabled, marked }: StepProps) {
           value,
           title: m.options[value].title,
           description: m.options[value].description,
-          recommended: value === "ALL",
         }))}
       />
       {state.targetType === "SELECTED" && (

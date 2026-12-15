@@ -4,17 +4,11 @@ import { format } from "date-fns";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { StatusBadge, type StatusTone } from "@/components/shared/StatusBadge";
+import { PaymentStatusBadge } from "@/components/shared/PaymentStatusBadge";
 import { formatKyat } from "@/lib/currency";
 import { matchesUserSearch } from "@/lib/user-search";
 import type { TranslationShape } from "@/lib/i18n/translations";
-import type { Transaction, TransactionStatus } from "@/types/transaction";
-
-const STATUS_TONE: Record<TransactionStatus, StatusTone> = {
-  COMPLETED: "success",
-  PENDING: "warning",
-  FAILED: "danger",
-};
+import type { Transaction } from "@/types/transaction";
 
 export function getTransactionColumns(t: TranslationShape): ColumnDef<Transaction>[] {
   const typeLabels: Record<Transaction["type"], string> = {
@@ -89,7 +83,7 @@ export function getTransactionColumns(t: TranslationShape): ColumnDef<Transactio
     {
       accessorKey: "status",
       header: t.finance.columns.status,
-      cell: ({ row }) => <StatusBadge label={row.original.status} tone={STATUS_TONE[row.original.status]} />,
+      cell: ({ row }) => <PaymentStatusBadge status={row.original.status} />,
     },
   ];
 }

@@ -35,7 +35,7 @@ import {
 } from "@/lib/realtime-rows";
 import type { PaginatedResponse } from "@/types/api";
 import type { VerificationFilter, VerificationReviewAction } from "@/types/bank-verification";
-import type { Withdrawal } from "@/types/withdrawal";
+import { payoutControlsSettlement, type Withdrawal } from "@/types/withdrawal";
 import { toast } from "sonner";
 
 /** Rows per server page (H-24): the queue, its search and its totals all live on the server. */
@@ -465,8 +465,8 @@ export default function WithdrawalsPage() {
           types={types ?? []}
           canReview={can("WITHDRAWALS.EDIT")}
           canViewScreenshot={can("WITHDRAWALS.BANK_EVIDENCE")}
-          canApprove={can("WITHDRAWALS.APPROVE")}
-          canReject={can("WITHDRAWALS.REJECT")}
+          canApprove={can("WITHDRAWALS.APPROVE") && !payoutControlsSettlement(verificationTarget?.payoutState)}
+          canReject={can("WITHDRAWALS.REJECT") && !payoutControlsSettlement(verificationTarget?.payoutState)}
           approving={verificationTarget !== null && approvingId === verificationTarget.id}
           onReview={handleReview}
           onApprove={() => verificationTarget && handleApprove(verificationTarget)}

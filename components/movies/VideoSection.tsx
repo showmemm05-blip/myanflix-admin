@@ -424,7 +424,7 @@ export function VideoSection({ movie, videoStatus, videoError, onVideoChanged, o
         </div>
       )}
 
-      {/* Diagnosis: one line per check, then the verdict and the suggested action. */}
+      {/* Diagnosis results and available recovery controls. */}
       {diagnosis && (
         <div className="flex flex-col gap-2 rounded-md border border-border bg-background/60 p-3">
           <ul className="flex flex-col gap-1.5">
@@ -454,7 +454,6 @@ export function VideoSection({ movie, videoStatus, videoError, onVideoChanged, o
             )}
           >
             <p className="font-medium">{diagnosis.ok ? strings.allGood : strings.problemsFound}</p>
-            {!diagnosis.ok && <p>{strings.suggested[diagnosis.suggestedAction]}</p>}
             {showReprocess && (
               <div>
                 <Button size="sm" variant="outline" onClick={() => setReprocessOpen(true)} disabled={reprocessing || replacing}>

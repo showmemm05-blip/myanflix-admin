@@ -102,12 +102,13 @@ export interface WithdrawalQuery extends PaginationParams {
 }
 
 export interface PayoutPreparation {
+  attemptId: string;
   paymentAccountId: string;
   state: PayoutPreparationState;
   reason: string | null;
   receiptTxCode: string | null;
+  recoveryTxCode: string | null;
   notes: string;
-  canPrepareAgain: boolean;
   updatedAt: string;
 }
 
@@ -116,8 +117,18 @@ export const withdrawalService = {
     return apiClient.get<{ preparation: PayoutPreparation | null }>(`/withdrawals/${id}/payout-preparation`);
   },
 
-  queuePayoutPreparation(id: string, paymentAccountId: string, notes: string, retryExpired = false) {
-    return apiClient.post<{ preparation: PayoutPreparation }>(`/withdrawals/${id}/payout-preparation`, { paymentAccountId, notes, retryExpired });
+  queuePayoutPreparation(id: string, paymentAccountId: string, notes: string) {
+    return apiClient.post<{ preparation: PayoutPreparation }>(`/withdrawals/${id}/payout-preparation`, { paymentAccountId, notes });
+  },
+
+  confirmPayoutFailure(id: string, attemptId: string, bankFailureReference: string) {
+    return apiClient.post<{ preparation: PayoutPreparation }>(`/withdrawals/${id}/payout-preparation/confirm-failure`, {
+      attemptId, bankFailureReference, confirmedFinalFailure: true,
+    });
+  },
+
+  reconcilePayoutReceipt(id: string, attemptId: string, txCode: string) {
+    return apiClient.post<{ preparation: PayoutPreparation }>(`/withdrawals/${id}/payout-preparation/reconcile-receipt`, { attemptId, txCode });
   },
 
   getPayoutReceipt(id: string) {

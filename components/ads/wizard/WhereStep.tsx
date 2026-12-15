@@ -34,7 +34,7 @@ export interface WhereStepProps extends StepProps {
 
 /**
  * Step 3 of a video ad (the `Wiz3Where` and `PhoneStep` boards): before
- * the movie, at ad breaks, or both (recommended), with a line saying how
+ * the movie, at ad breaks, or both, with a line saying how
  * often breaks come now — or that they are off, so an ad that only plays at
  * breaks would never play — and whether viewers can skip it.
  */
@@ -68,7 +68,6 @@ export function WhereStep({
           value,
           title: w.options[value].title,
           description: w.options[value].description,
-          recommended: value === "BOTH",
         }))}
       />
 

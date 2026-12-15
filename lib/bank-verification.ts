@@ -138,12 +138,31 @@ export function isNoBankTransaction(r: VerificationRecord, now = Date.now()): bo
   return now - new Date(since).getTime() > NO_BANK_TRANSACTION_AFTER_MS;
 }
 
-/** What the badge shows — the stored enum, or the derived no-bank state on top of it. */
+/** Review status used for staff guidance and approval checks. */
 export function viewMatchStatus(r: VerificationRecord, now = Date.now()): BankMatchStatusView {
   if (r.riskReasons.includes("NO_BANK_TRANSACTION") || isNoBankTransaction(r, now)) {
     return "NO_BANK_TRANSACTION";
   }
   return r.matchStatus;
+}
+
+/** A linked deposit can match the transfer while its sender's name still needs review. */
+export function bankMatchBadgeStatus(r: VerificationRecord, now = Date.now()): BankMatchStatusView {
+  const status = viewMatchStatus(r, now);
+  if (
+    r.kind === "deposit" &&
+    status === "PENDING_REVIEW" &&
+    r.riskReasons.length === 1 &&
+    r.riskReasons[0] === "COUNTERPARTY_MISMATCH" &&
+    r.bankCheckedAt &&
+    r.bankTransactionId &&
+    r.bankAmount === r.amount &&
+    r.reference &&
+    r.bankCode?.toUpperCase() === r.reference.toUpperCase()
+  ) {
+    return "MATCHED";
+  }
+  return status;
 }
 
 /**

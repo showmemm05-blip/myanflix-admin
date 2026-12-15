@@ -1,7 +1,7 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { ArrowLeft, Check, CircleCheck, CircleX, Info, Lightbulb, Loader2, X } from "lucide-react";
+import { ArrowLeft, Check, CircleCheck, CircleX, Info, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { formatAdDuration } from "@/components/ads/adForm";
@@ -11,7 +11,6 @@ import {
   type AdCheck,
   type AdFix,
   type AdNote,
-  type AdNoteCode,
   type AdTestPlan,
 } from "@/components/ads/adHealth";
 import { movieTimeText } from "@/components/ads/adWords";
@@ -138,27 +137,6 @@ function noteText(t: TranslationShape, note: AdNote): string {
   }
 }
 
-/** The same rule said to the owner who tested it himself; null for a note that is never the likely reason. */
-function likelyText(t: TranslationShape, note: AdNote): string | null {
-  const l = t.adsUi.why.likely;
-  switch (note.code) {
-    case "BREAK_MEMORY":
-      return l.BREAK_MEMORY(note.params.hours);
-    case "PER_DAY":
-      return l.PER_DAY[note.params.format](note.params.times);
-    case "WAIT":
-      return l.WAIT(minutesText(t, note.params.minutes));
-    case "AUDIENCE":
-      return l.AUDIENCE;
-    case "SHARING":
-      return l.SHARING;
-    case "CORNER_FIRST":
-      return l.CORNER_FIRST(minutesText(t, note.params.afterMinutes), minutesText(t, note.params.neverUpToMinutes));
-    default:
-      return null;
-  }
-}
-
 /** "How to test it yourself", one whole sentence per step. */
 function testSentences(t: TranslationShape, test: AdTestPlan): string[] {
   const x = t.adsUi.why.test;
@@ -210,9 +188,7 @@ interface WhyNotPlayingProps {
  * lines, each ✗ with the button that fixes it (open Ad settings, turn the
  * ad on, open the wizard at the right step, also play before the movie) and
  * the ad's own choices as notes; then the rules that depend on the viewer
- * and the movie, with the likeliest one singled out when the ad CAN show
- * (the owner's case: it had played, but each break plays once per viewer
- * per movie for 12 hours); then how to test it yourself.
+ * and the movie, followed by the steps for testing.
  */
 export function WhyNotPlaying({
   open,
@@ -230,25 +206,10 @@ export function WhyNotPlaying({
   const w = t.adsUi.why;
   const s = t.adsUi.shared;
   const diagnosis = diagnoseAd(ad, settings, now);
-  const { verdict } = diagnosis;
-
-  // The likely reason is singled out only when nothing on our side stops
-  // the ad — and then it leaves the lists below, so it is said once.
-  const likelyNote =
-    verdict === "CAN_SHOW" && diagnosis.likelyReason
-      ? [...diagnosis.infoNotes, ...diagnosis.viewerNotes].find((note) => note.code === diagnosis.likelyReason)
-      : undefined;
-  const likely = likelyNote ? likelyText(t, likelyNote) : null;
-  const skip: AdNoteCode | null = likely ? (likelyNote?.code ?? null) : null;
-  const infoNotes = diagnosis.infoNotes.filter((note) => note.code !== skip);
-  const viewerNotes = diagnosis.viewerNotes.filter((note) => note.code !== skip);
+  const { verdict, infoNotes, viewerNotes } = diagnosis;
 
   const played =
     diagnosis.played > 0 ? w.played[ad.format](diagnosis.played, count(diagnosis.played)) : w.notPlayed[ad.format];
-  const verdictLines = [
-    played,
-    verdict === "CAN_SHOW" ? w.hint : verdict === "UNKNOWN" ? w.unknownHint : null,
-  ].filter((line): line is string => line !== null);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -297,11 +258,10 @@ export function WhyNotPlaying({
               <p className="font-semibold">
                 {verdict === "NOT_NOW" ? w.verdict.NOT_NOW(diagnosis.problems) : w.verdict[verdict]}
               </p>
-              {verdictLines.map((line) => (
-                <p key={line} className="text-sm leading-relaxed text-muted-foreground">
-                  {line}
-                </p>
-              ))}
+              <p className="text-sm leading-relaxed text-muted-foreground">{played}</p>
+              {verdict === "UNKNOWN" && (
+                <p className="text-sm leading-relaxed text-muted-foreground">{w.unknownHint}</p>
+              )}
             </div>
           </div>
 
@@ -363,15 +323,6 @@ export function WhyNotPlaying({
             <h3 id="why-viewer" className="text-sm font-semibold">
               {w.viewerHeading}
             </h3>
-            {likely && (
-              <div className="flex items-start gap-2 rounded-lg border border-info/25 bg-info/10 p-3 text-sm leading-relaxed">
-                <Lightbulb className="mt-0.5 size-4 shrink-0 text-info" aria-hidden />
-                <div className="flex flex-col gap-0.5">
-                  <p className="font-semibold">{w.likelyHeading}</p>
-                  <p>{likely}</p>
-                </div>
-              </div>
-            )}
             <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm leading-relaxed text-muted-foreground">
               {viewerNotes.map((note) => (
                 <li key={note.code}>{noteText(t, note)}</li>

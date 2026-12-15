@@ -3,6 +3,10 @@ import type { BankMatchStatusView, BankRiskLevel, BankRiskReason } from "@/types
 export type WithdrawalStatus = "PENDING" | "APPROVED" | "REJECTED";
 export type PayoutPreparationState = "QUEUED" | "CHECKING" | "BLOCKED" | "READY" | "NEEDS_REVIEW" | "RECEIPT_SAVED";
 
+export function payoutControlsSettlement(state: PayoutPreparationState | null | undefined) {
+  return state === "READY" || state === "NEEDS_REVIEW" || state === "RECEIPT_SAVED";
+}
+
 export interface PayoutReceiptSummary {
   paymentAccountId: string;
   transactionCode: string;

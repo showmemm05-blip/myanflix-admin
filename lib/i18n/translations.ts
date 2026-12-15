@@ -92,6 +92,7 @@ const en = {
     adsAnalytics: "Ad results",
     lottery: "Lottery",
     lotteryDreams: "Dreams",
+    luckyDraw: "Lucky Draw",
     lotteryDraws: "Draws",
     lotterySettings: "Settings",
     lotteryAnalytics: "Analytics",
@@ -146,6 +147,8 @@ const en = {
     statusPending: "Pending",
     statusApproved: "Approved",
     statusRejected: "Rejected",
+    statusCompleted: "Completed",
+    statusFailed: "Failed",
     searchPlaceholder: "Search...",
     noResultsFound: "No results found.",
     showingResults: (from: number, to: number, total: number) =>
@@ -688,11 +691,6 @@ const en = {
       checkFailedToast: "Couldn't check playback",
       allGood: "Everything checks out",
       problemsFound: "Problems found",
-      suggested: {
-        none: "No media action needed — the red lines point at a configuration or subtitle problem, not the video itself.",
-        reprocess: "Suggested: re-process from the original.",
-        replace: "Suggested: replace the video with a new transcoder bundle.",
-      },
       // Keyed by the backend's stable check name; `rendition:<res>` and
       // `subtitle_source:<label>` carry a suffix, so those two are functions.
       checks: {
@@ -1946,8 +1944,13 @@ const en = {
       noteFormat: "Use English letters, numbers, spaces, or . , - _ in the note.",
       queue: "Send to Bank Monitor",
       retry: "Retry payout check",
-      prepareAgain: "Prepare payout again",
-      expired: "Check KBZPay History before preparing this payout again. Retry only if the previous transfer did not go through.",
+      reviewInstructions: "The wallet funds are on hold. Check the outgoing transfer with KBZPay. A missing receipt alone cannot confirm a failed transfer.",
+      failureReference: "KBZPay failure or support reference",
+      transactionId: "Full KBZPay transaction ID",
+      matchReceipt: "Match outgoing bank receipt",
+      waitingForReceipt: (code: string) => `Waiting for receipt ${code}. Open the original KBZPay receipt on the paired phone if needed.`,
+      finalFailureConfirmed: "The phone payment has ended and KBZPay confirmed this exact transfer failed.",
+      recordFailure: "Record confirmed failure",
       unavailable: "Checking Bank Monitor status…",
       statusUnavailable: "Couldn’t load the payout status. Retrying…",
       instructions: "Bank Monitor uses the recipient and amount shown above.",
@@ -1957,7 +1960,7 @@ const en = {
         QUEUED: "Waiting for the paired phone",
         CHECKING: "Bank Monitor is checking the payout",
         BLOCKED: "Payout check blocked",
-        READY: "Prepared on the phone for operator review",
+        READY: "Awaiting KBZPay receipt",
         NEEDS_REVIEW: "KBZPay payout needs review",
         RECEIPT_SAVED: "KBZPay payout receipt saved",
       },
@@ -2066,6 +2069,7 @@ const en = {
       MEDIUM: "Medium",
       HIGH: "High",
       none: "Not scored",
+      senderNameMismatch: "Sender name differs",
     },
     filters: {
       /** Prefix on the compact dropdown: "Bank: Verified". */
@@ -2106,7 +2110,6 @@ const en = {
       approvedAfterPayout: (gap: string) => `Approved ${gap} after the payout`,
       reasonsSection: "Reasons",
       noReasons: "No issues found",
-      suggestedAction: "Suggested action",
       screenshotSection: "Bank screenshot",
       screenshotLoading: "Loading screenshot…",
       noScreenshot: "No screenshot",
@@ -2145,25 +2148,6 @@ const en = {
         "Bank sender name differs from the depositor's name",
       // SEC-004: cleared on its own the moment the phone's screenshot lands.
       NO_SCREENSHOT: "Bank screenshot not received yet",
-    },
-    suggested: {
-      matched: "Safe to approve.",
-      suspicious: "Do not approve until verified against the bank statement.",
-      pendingReview: "Review the flagged rows, then approve or reject.",
-      awaiting: "Wait for the bank notification before approving.",
-      noBank: "Ask the user for a receipt, or reject.",
-      // Withdrawals are already approved when the bank side arrives, so the
-      // advice is about the payout record, not about approving.
-      withdrawalMatched: "The bank confirmed this payout.",
-      // A suspicious payout already carries a code (typed by staff or
-      // written by the bank), so the advice is to correct it, not record it.
-      withdrawalSuspicious:
-        "Check this payout against the bank statement and correct the recorded code if it is wrong.",
-      withdrawalPendingReview:
-        "Review the flagged payouts, then record the correct code.",
-      withdrawalAwaiting: "Waiting for the bank's payout notification.",
-      withdrawalNoBank:
-        "No payout notification within 24 hours — check the bank app.",
     },
     actions: {
       markReviewed: "Mark as reviewed",
@@ -2873,7 +2857,7 @@ const en = {
       deleteDialog: {
         title: "Delete this comment?",
         description:
-          "This cannot be undone — the comment and its replies are removed for good. Hide it instead if you might want it back.",
+          "The comment and its replies will be permanently deleted.",
         confirm: "Delete comment",
       },
       toast: {
@@ -4204,7 +4188,7 @@ const en = {
           newAccountTitle: "New account, first claim",
           newAccountRepeatTitle: "New account",
           newAccountText: (since: string, wallet: string) =>
-            `Joined ${since}, wallet ${wallet}. Worth a look before paying; reject with "Ticket under review" if Finance should check first.`,
+            `Joined ${since} · Wallet balance ${wallet}`,
           payTitle: "Confirm and pay credits the wallet at once",
           payText: (ks: string, name: string) =>
             `${ks} is added to ${name}'s MyanFlix wallet as a LOTTERY_PRIZE ledger row, and one audit row names you. This cannot be undone.`,
@@ -5419,12 +5403,12 @@ const mm = {
     reject: "ငြင်းပယ်မည်",
     view: "ကြည့်မည်",
     retry: "ထပ်ကြိုးစားမည်",
-    somethingWentWrong: "အမှားတစ်ခု ဖြစ်သွားပါသည်။",
-    active: "အသုံးပြုနေသည်",
-    inactive: "အသုံးမပြုထားပါ",
+    somethingWentWrong: "အမှားဖြစ်သွားပါသည်။",
+    active: "အသုံးပြုဆဲ",
+    inactive: "အသုံးမပြုပါ",
     never: "မရှိသေးပါ",
     unknownUser: "အမည်မသိ အသုံးပြုသူ",
-    logOut: "အကောင့်မှ ထွက်မည်",
+    logOut: "အကောင့်ထွက်မည်",
     collapseSidebar: "ဘေးမီနူး ချုံ့မည်",
     expandSidebar: "ဘေးမီနူး ချဲ့မည်",
     roleLabels: {
@@ -5472,10 +5456,10 @@ const mm = {
     trackingComments: "မှတ်ချက်များ",
     trackingFeedback: "အကြံပြုချက်များ",
     trackingActiveUsers: "လက်ရှိအသုံးပြုနေသူများ",
-    trackingWatchTime: "ကြည့်ရှုမှုအများဆုံး အချိန်များ",
-    trackingSearches: "ရှာဖွေမှုအများဆုံး စကားလုံးများ",
+    trackingWatchTime: "အများဆုံး ကြည့်သည့်အချိန်",
+    trackingSearches: "အများဆုံး ရှာသည့်စကားလုံး",
     trackingPhoneIp: "အသုံးပြုသူ ဖုန်း / IP",
-    roles: "ရာထူးနှင့်ခွင့်ပြုချက်များ",
+    roles: "ရာထူးနှင့် ခွင့်ပြုချက်",
     auditLog: "လုပ်ဆောင်မှုမှတ်တမ်း",
     homePromos: "ပင်မစာမျက်နှာ ပရိုမိုးရှင်းများ",
     ads: "ကြော်ငြာများ",
@@ -5483,6 +5467,7 @@ const mm = {
     adsAnalytics: "ကြော်ငြာ ရလဒ်များ",
     lottery: "ထီ",
     lotteryDreams: "အိပ်မက်နံပါတ်များ",
+    luckyDraw: "ကံစမ်းမဲ",
     lotteryDraws: "ထီဖွင့်ပွဲများ",
     lotterySettings: "ဆက်တင်များ",
     lotteryAnalytics: "စာရင်းဇယား",
@@ -5495,12 +5480,12 @@ const mm = {
     mobileNavTitle: "မီနူး",
     notifications: "အကြောင်းကြားချက်များ",
     depositsAwaitingReview: (count: number) => `စစ်ဆေးရန် ငွေသွင်းတောင်းဆိုချက် ${count} ခု ရှိပါသည်`,
-    nothingPendingRightNow: "လောလောဆယ် စစ်ဆေးရမည့် ငွေသွင်းတောင်းဆိုချက် မရှိပါ။",
+    nothingPendingRightNow: "စစ်ဆေးရန် ငွေသွင်းတောင်းဆိုချက် မရှိပါ။",
     notificationJustNow: "အခုလေးတင်",
-    viewPendingDeposits: "စစ်ဆေးရန် ငွေသွင်းစာရင်း ကြည့်မည်",
+    viewPendingDeposits: "စစ်ဆေးရန် ငွေသွင်းများ ကြည့်မည်",
     openDeposit: "ငွေသွင်းမှတ်တမ်း ကြည့်မည်",
     openingDeposit: "ငွေသွင်းမှတ်တမ်း ဖွင့်နေသည်…",
-    depositOpenFailed: "ဤငွေသွင်းမှတ်တမ်းကို ဖွင့်လို့ မရပါ။",
+    depositOpenFailed: "ဤငွေသွင်းမှတ်တမ်း ဖွင့်၍မရပါ။",
     via: (method: string) => `${method} မှတစ်ဆင့်`,
     viewProfile: "ကိုယ်ရေးအချက်အလက် ကြည့်မည်",
     changePassword: "စကားဝှက် ပြောင်းမည်",
@@ -5508,39 +5493,41 @@ const mm = {
   },
   login: {
     title: "အက်ဒမင်အကောင့် ဝင်ရန်",
-    description: "ဆက်သုံးရန် သင့် MyanFlix အကောင့်ဖြင့် ဝင်ပါ။",
+    description: "ဆက်သုံးရန် MyanFlix အကောင့်ဝင်ပါ။",
     username: "အသုံးပြုသူအမည်",
     usernamePlaceholder: "staff.username",
     password: "စကားဝှက်",
     signIn: "အကောင့်ဝင်မည်",
     signingIn: "အကောင့် ဝင်နေသည်…",
-    genericError: "အမှားတစ်ခု ဖြစ်သွားပါသည်။ ထပ်ကြိုးစားပါ။",
+    genericError: "အမှားဖြစ်သွားပါသည်။ ထပ်ကြိုးစားပါ။",
   },
   shared: {
     tryAgain: "ထပ်ကြိုးစားမည်",
-    errorTitle: "အမှားတစ်ခု ဖြစ်သွားပါသည်",
-    errorDescription: "အချက်အလက်ကို ဖွင့်လို့ မရပါ။ ထပ်ကြိုးစားပါ။",
-    serverUnreachableTitle: "ဆာဗာကို ချိတ်ဆက်လို့ မရပါ",
+    errorTitle: "အမှားဖြစ်သွားပါသည်",
+    errorDescription: "အချက်အလက် ဖွင့်၍မရပါ။ ထပ်ကြိုးစားပါ။",
+    serverUnreachableTitle: "ဆာဗာ ချိတ်ဆက်၍မရပါ",
     serverUnreachableDescription:
-      "သင့်အကောင့်ထဲ ဝင်ထားဆဲပါ။ အင်တာနက်လိုင်းကို စစ်ပြီး ထပ်ကြိုးစားပါ။",
+      "အကောင့်ဝင်ထားဆဲပါ။ အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ။",
     serverUnreachable:
-      "ဆာဗာကို ချိတ်ဆက်လို့ မရပါ။ အင်တာနက်လိုင်းကို စစ်ပြီး ထပ်ကြိုးစားပါ။",
+      "ဆာဗာ ချိတ်ဆက်၍မရပါ။ အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ။",
     sessionExpired:
-      "အကောင့်ဝင်ထားသည့် သက်တမ်း ကုန်သွားပါပြီ။ အကောင့် ပြန်ဝင်ပါ။",
+      "အကောင့်ဝင်ချိန် သက်တမ်းကုန်ပါပြီ။ ပြန်ဝင်ပါ။",
     noAccessTitle: "ဤစာမျက်နှာကို ကြည့်ခွင့် မရှိပါ",
     noAccessDescription:
-      "သင့်လက်ရှိရာထူးတွင် ဤကဏ္ဍကို သုံးခွင့် မပါဝင်ပါ။",
+      "သင့်ရာထူးဖြင့် ဤကဏ္ဍကို သုံးခွင့်မရှိပါ။",
     signedInAs: "ဝင်ထားသော အကောင့်",
     statusAll: "အားလုံး",
     statusPending: "စောင့်ဆိုင်းဆဲ",
     statusApproved: "အတည်ပြုပြီး",
     statusRejected: "ငြင်းပယ်ပြီး",
+    statusCompleted: "ပြီးဆုံးပြီ",
+    statusFailed: "မအောင်မြင်ပါ",
     searchPlaceholder: "ရှာဖွေရန်…",
     noResultsFound: "ရလဒ် မတွေ့ပါ။",
     showingResults: (from: number, to: number, total: number) =>
-      `စုစုပေါင်း ${total} ခုအနက် ${from} မှ ${to} အထိ ပြထားပါသည်`,
+      `စုစုပေါင်း ${total} ခု · ${from} မှ ${to} အထိ`,
     previous: "ယခင်",
-    next: "နောက်စာမျက်နှာ",
+    next: "နောက်တစ်မျက်နှာ",
     pageOf: (current: number, total: number) =>
       `စာမျက်နှာ ${current} / ${total}`,
   },
@@ -5555,25 +5542,25 @@ const mm = {
   dashboard: {
     title: "ပင်မစာမျက်နှာ",
     description:
-      "MyanFlix ၏ စာရင်းအင်းများနှင့် လုပ်ဆောင်မှုအခြေအနေကို ကြည့်ပါ။",
-    loadErrorAdmin: "ပင်မစာမျက်နှာ၏ စာရင်းအင်းများကို ဖွင့်လို့ မရပါ။",
+      "MyanFlix စာရင်းအင်းနှင့် လုပ်ဆောင်မှုများကို ကြည့်ပါ။",
+    loadErrorAdmin: "ပင်မစာမျက်နှာ စာရင်းအင်းများ ဖွင့်၍မရပါ။",
     totalMovies: "ရုပ်ရှင် စုစုပေါင်း",
     totalUsers: "အသုံးပြုသူ စုစုပေါင်း",
     activeUsers: "လက်ရှိအသုံးပြုနေသူများ",
     totalRevenue: "စုစုပေါင်းဝင်ငွေ",
     monthlyRevenue: "လစဉ်ဝင်ငွေ",
     revenueRestricted:
-      "ဝင်ငွေကိန်းဂဏန်းများကို Super Admin အတွက်သာ ကန့်သတ်ထားသည်",
+      "ဝင်ငွေကို Super Admin သာ ကြည့်နိုင်သည်",
     totalViews: "ကြည့်ရှုမှု စုစုပေါင်း",
     revenue: "ဝင်ငွေ",
     revenueRestrictedDetail:
-      "အသေးစိတ်ဝင်ငွေခွဲခြမ်းစိတ်ဖြာမှုများကို Super Admin အတွက်သာ ကန့်သတ်ထားသည်။",
+      "ဝင်ငွေအသေးစိတ်ကို Super Admin သာ ကြည့်နိုင်သည်။",
     recentTransactions: "လတ်တလော ငွေလွှဲမှတ်တမ်းများ",
     recentUsers: "လတ်တလော အသုံးပြုသူများ",
     recentTransactionsRestricted:
-      "သင့်ရာထူးဖြင့် ငွေလွှဲမှတ်တမ်းများကို ကြည့်ခွင့်မရှိပါ။",
+      "သင့်ရာထူးဖြင့် ငွေလွှဲမှတ်တမ်း ကြည့်ခွင့်မရှိပါ။",
     recentUsersRestricted:
-      "သင့်ရာထူးဖြင့် အသုံးပြုသူစာရင်းကို ကြည့်ခွင့်မရှိပါ။",
+      "သင့်ရာထူးဖြင့် အသုံးပြုသူစာရင်း ကြည့်ခွင့်မရှိပါ။",
     blockLoadError: "ဤအပိုင်းကို ဖွင့်၍မရပါ။",
     accountBalance: "အကောင့်လက်ကျန်ငွေ",
     totalDeposited: "စုစုပေါင်း ငွေသွင်းပမာဏ",
@@ -5601,7 +5588,7 @@ const mm = {
     smsGateway: {
       title: "SMS Gateway",
       description:
-        "အသုံးပြုသူများထံ အတည်ပြုကုဒ်ကို SMS ဖြင့် ပို့ပေးသည့် ကုမ္ပဏီဖုန်း။",
+        "အတည်ပြုကုဒ် SMS ပို့သည့် ကုမ္ပဏီဖုန်း။",
       refresh: "ပြန်စစ်မည်",
       refreshing: "ပြန်စစ်နေသည်…",
       online: "အွန်လိုင်း",
@@ -5610,7 +5597,7 @@ const mm = {
       logModeNote:
         "API ကို SMS_PROVIDER=log ဖြင့် လည်ပတ်နေသောကြောင့် SMS တစ်စောင်မှ မပို့ပါ။ Gateway ဖုန်းမှ ကုဒ်များ ပို့ရန် SMS_PROVIDER=phone-gateway ဟု သတ်မှတ်ပါ။",
       offlineNote:
-        "ကုမ္ပဏီဖုန်းနှင့် ဆက်သွယ်မှု ပြတ်နေ၍ အတည်ပြုကုဒ် မပို့နိုင်ပါ။ အသုံးပြုသူများကို ခဏနေမှ ထပ်ကြိုးစားရန် ပြောပါမည်။ ဖုန်းဖွင့်ထားကြောင်း၊ လိုင်းမိကြောင်းနှင့် SMS Gateway အက်ပ် အလုပ်လုပ်နေကြောင်း စစ်ပါ။",
+        "ဖုန်းနှင့် ချိတ်ဆက်မှု ပြတ်နေ၍ အတည်ပြုကုဒ် မပို့နိုင်ပါ။ အသုံးပြုသူများကို ခဏနေမှ ထပ်ကြိုးစားခိုင်းမည်။ ဖုန်းဖွင့်ထားကြောင်း၊ လိုင်းမိကြောင်းနှင့် SMS Gateway အက်ပ် လည်ပတ်နေကြောင်း စစ်ပါ။",
       notReady: "ပို့၍ မရပါ",
       notReadyNote: (reason: string) =>
         `Gateway ဖုန်း ချိတ်ဆက်ထားသော်လည်း ယခု SMS ပို့၍ မရကြောင်း ပြောနေပါသည် — ${reason}။ ပို့နိုင်သည်အထိ ဝင်ရောက်ရန်ကုဒ်များကို လက်မခံပါ — အသုံးပြုသူများကို ခဏနေမှ ထပ်ကြိုးစားရန် ပြောပါမည်။ ဖုန်း၏ မျက်နှာပြင်တွင် ဤသို့ မပြပါက အခြားသူတစ်ဦးက Gateway တိုကင်ကို သုံးနေနိုင်သည် — ဆာဗာနှင့် ဖုန်းတွင် SMS_GATEWAY_TOKEN ကို ပြောင်းပါ။`,
@@ -5659,10 +5646,10 @@ const mm = {
       perPhoneCap: (cap: number) =>
         `နံပါတ်တစ်ခုလျှင် တစ်ရက် SMS အများဆုံး ${cap.toLocaleString("en-US")} စောင်`,
       capReached:
-        "ယနေ့ SMS အကန့်အသတ် ပြည့်သွားပါပြီ — UTC 00:00 အထိ ကုဒ်အသစ်များကို လက်မခံပါ။",
-      loadError: "SMS Gateway အခြေအနေကို ဖွင့်၍ မရပါ။",
+        "ယနေ့ SMS သတ်မှတ်ချက် ပြည့်ပါပြီ။ UTC 00:00 အထိ ကုဒ်အသစ် လက်မခံပါ။",
+      loadError: "SMS Gateway အခြေအနေ ဖွင့်၍မရပါ။",
       staleNote:
-        "အခြေအနေအသစ်ကို ရယူလို့ မရသဖြင့် နောက်ဆုံးရထားသည့် အခြေအနေကို ပြထားပါသည်။",
+        "အခြေအနေအသစ် မရသဖြင့် နောက်ဆုံးရထားသည့် အခြေအနေကို ပြထားပါသည်။",
       justNow: "ယခုလေးတင်",
       secondsAgo: (seconds: number) => `လွန်ခဲ့သော ${seconds} စက္ကန့်`,
       minutesAgo: (minutes: number) => `လွန်ခဲ့သော ${minutes} မိနစ်`,
@@ -5690,20 +5677,20 @@ const mm = {
     bankMonitor: {
       title: "Bank Monitor",
       description:
-        "ဘဏ်သုံးဖုန်းများကို စောင့်ကြည့်ပြီး ငွေလွှဲမှတ်တမ်းများကို MyanFlix သို့ ပို့ပေးသည့် ကွန်ပျူတာ။",
+        "ဘဏ်ဖုန်းများကို စောင့်ကြည့်ပြီး ငွေလွှဲမှတ်တမ်းများကို MyanFlix သို့ ပို့သည့် ကွန်ပျူတာ။",
       refresh: "ပြန်စစ်မည်",
       refreshing: "ပြန်စစ်နေသည်…",
       pinnedBadge: "သတ်မှတ်ပြီး",
       rejectedBadge: "အခြား ကွန်ပျူတာ ကြိုးစားခဲ့သည်",
-      loadError: "Bank Monitor အခြေအနေကို ဖွင့်လို့ မရပါ။",
+      loadError: "Bank Monitor အခြေအနေ ဖွင့်၍မရပါ။",
       staleNote:
-        "အခြေအနေအသစ်ကို ရယူလို့ မရသဖြင့် နောက်ဆုံးရထားသည့် အခြေအနေကို ပြထားပါသည်။",
+        "အခြေအနေအသစ် မရသဖြင့် နောက်ဆုံးရထားသည့် အခြေအနေကို ပြထားပါသည်။",
       pinnedMonitor: "ခွင့်ပြုထားသော ကွန်ပျူတာ",
       pinnedMonitorHint:
         "ဤကွန်ပျူတာတစ်လုံးသာ Bank Monitor တိုကင်ကို သုံးနိုင်ပါသည်။ စက်နံပါတ်ကို အက်ပ်၏ MyanFlix ဆက်တင်တွင် ကြည့်နိုင်ပါသည်။",
       notPinned: "မသတ်မှတ်ရသေးပါ",
       notPinnedNote:
-        "Bank Monitor တိုကင်အတွက် ကွန်ပျူတာ မသတ်မှတ်ရသေးပါ။ တိုကင်ဖြင့် ပထမဆုံး မှတ်တမ်းပို့သည့် ကွန်ပျူတာတစ်လုံးကိုသာ စနစ်က ခွင့်ပြုပါမည်။",
+        "Bank Monitor အတွက် ကွန်ပျူတာ မသတ်မှတ်ရသေးပါ။ တိုကင်ဖြင့် မှတ်တမ်းအရင်ပို့သည့် ကွန်ပျူတာတစ်လုံးကိုသာ ခွင့်ပြုမည်။",
       rejectedNote: (serial: string, when: string) =>
         `${when} တွင် အခြားကွန်ပျူတာတစ်လုံး (${serial}) က Bank Monitor တိုကင်ကို သုံးရန် ကြိုးစားခဲ့ပြီး စနစ်က ပယ်ချခဲ့ပါသည်။ အက်ပ်ပြန်တင်ထားလျှင် သို့မဟုတ် ကွန်ပျူတာပြောင်းထားလျှင် “ကွန်ပျူတာ ပြန်သတ်မှတ်မည်” ကို နှိပ်ပါ။ ထိုသို့ ပြောင်းထားခြင်းမရှိလျှင် သို့မဟုတ် ပြန်သတ်မှတ်ပြီးချင်း သတိပေးချက် ထပ်ပေါ်လျှင် ဆာဗာနှင့် Bank Monitor ၏ config.json တွင် BANK_EVENTS_TOKEN ကို ပြောင်းပြီးမှ ထပ်သတ်မှတ်ပါ။`,
       rejectedCount: (count: number) =>
@@ -5742,14 +5729,14 @@ const mm = {
     },
     page: {
       title: "ရုပ်ရှင်အားလုံး",
-      description: "MyanFlix ရုပ်ရှင်စာရင်းကို ကြည့်ရှုပြီး စီမံခန့်ခွဲပါ။",
-      loadError: "ရုပ်ရှင်စာရင်းကို ဖွင့်၍မရပါ။",
+      description: "MyanFlix ရုပ်ရှင်စာရင်း ကြည့်ပြီး စီမံပါ။",
+      loadError: "ရုပ်ရှင်စာရင်း ဖွင့်၍မရပါ။",
       emptyTitle: "ရုပ်ရှင်များ မရှိသေးပါ",
       emptyDescription:
-        "ရုပ်ရှင်စာရင်း စတင်ရန် ပထမဆုံး ရုပ်ရှင်ကို တင်ပါ။",
+        "စာရင်းစရန် ပထမဆုံးရုပ်ရှင် တင်ပါ။",
       accessTypeFilterPlaceholder: "ကြည့်ရှုခွင့် အမျိုးအစား",
       allAccessTypes: "ကြည့်ရှုခွင့် အားလုံး",
-      searchPlaceholder: "ခေါင်းစဉ်ဖြင့် ရုပ်ရှင်ရှာမည်...",
+      searchPlaceholder: "ခေါင်းစဉ်ဖြင့် ရုပ်ရှင်ရှာပါ…",
       deleteTitle: "ဤရုပ်ရှင်ကို ဖျက်မည်လား?",
       deleteDescription: (title: string) =>
         `"${title}" ကို စာရင်းမှ အပြီးအပိုင်ဖယ်ရှားပါမည်။ ဤလုပ်ဆောင်ချက်ကို ပြန်ပြင်၍မရပါ။`,
@@ -6049,12 +6036,6 @@ const mm = {
       checkFailedToast: "ဖွင့်ကြည့်နိုင်မှုကို စစ်ဆေး၍မရပါ",
       allGood: "အားလုံး ကောင်းမွန်ပါသည်",
       problemsFound: "ပြဿနာများ တွေ့ရှိသည်",
-      suggested: {
-        none: "မီဒီယာအတွက် လုပ်ဆောင်ရန် မလိုပါ — အနီရောင်စာကြောင်းများသည် ဗီဒီယိုမဟုတ်ဘဲ ဆက်တင် သို့မဟုတ် စာတန်းထိုး ပြဿနာကို ညွှန်ပြနေသည်။",
-        reprocess: "အကြံပြုချက် — မူရင်းဖိုင်မှ ပြန်လည်လုပ်ဆောင်ပါ။",
-        replace:
-          "အကြံပြုချက် — ကုဒ်ပြောင်းထားသော အစုအဖွဲ့အသစ်ဖြင့် ဗီဒီယိုကို အစားထိုးပါ။",
-      },
       checks: {
         video_row: "ဗီဒီယို မှတ်တမ်း",
         video_status: "ဗီဒီယို အခြေအနေ",
@@ -6147,8 +6128,8 @@ const mm = {
       loadError: "စီးရီးစာရင်းကို ဖွင့်၍မရပါ။",
       emptyTitle: "စီးရီးများ မရှိသေးပါ",
       emptyDescription:
-        "သင့်ပထမဆုံးရှိုးကို ဖန်တီးပြီး Bulk Upload Episodes ဖြင့် အပိုင်းများ ထည့်ပါ။",
-      searchPlaceholder: "ခေါင်းစဉ်ဖြင့် စီးရီးရှာမည်...",
+        "ပထမဆုံး စီးရီးဖန်တီးပြီး အပိုင်းများကို အစုလိုက်တင်ပါ။",
+      searchPlaceholder: "ခေါင်းစဉ်ဖြင့် စီးရီးရှာပါ…",
       deleteTitle: "ဤစီးရီးကို ဖျက်မည်လား?",
       deleteDescription:
         "ဤစီးရီးနှင့်တကွ ၎င်း၏ ရာသီများ၊ အပိုင်းများနှင့် သက်ဆိုင်ရာ မီဒီယာဖိုင်များအားလုံးကို ဖျက်မည်လား? ဤလုပ်ဆောင်ချက်ကို ပြန်ပြင်၍မရပါ။",
@@ -6191,7 +6172,7 @@ const mm = {
       errorDescription: "ဤရှိုးကို စီမံပါ။",
       loadError: "ဤစီးရီးကို ဖွင့်၍မရပါ။",
       description:
-        "ဤရှိုးနှင့်ပတ်သက်သည့် အရာအားလုံး — အသေးစိတ်၊ ရာသီများနှင့် အပိုင်းတင်ခြင်းများ — တစ်နေရာတည်းတွင်။",
+        "စီးရီးအသေးစိတ်၊ ရာသီများနှင့် အပိုင်းတင်ခြင်းကို တစ်နေရာတည်းတွင် စီမံပါ။",
       infoCardTitle: "စီးရီးအချက်အလက်",
       categoriesLabel: "အမျိုးအစားများ",
       bannerLabel: "ဘန်နာ",
@@ -6265,15 +6246,15 @@ const mm = {
       failed: "မအောင်မြင်ပါ",
       processing: "လုပ်ဆောင်နေသည်",
       completed: "ပြီးပါပြီ",
-      finalizing: "နောက်ဆုံးအဆင့် လုပ်ဆောင်နေသည်",
+      finalizing: "အပြီးသတ်နေသည်",
     },
     filesCount: (n: number) => `ဖိုင် ${n} ခု`,
     queuePosition: (n: number) => ` · စာရင်းအစဉ် #${n}`,
-    finalizingUpload: "နောက်ဆုံးအဆင့် လုပ်ဆောင်နေသည်...",
-    validatingBundle: "တင်မည့် ဖိုင်တွဲကို စစ်ဆေးနေသည်…",
+    finalizingUpload: "အပြီးသတ်နေသည်…",
+    validatingBundle: "တင်မည့်ဖိုင်တွဲ စစ်နေသည်…",
     pausedAt: (pct: number) => `${pct}% တွင် ခေတ္တရပ်ထားသည်`,
     needsReattachText:
-      "ယခင် တင်နေသည့်စာရင်းကို ပြန်ရထားပါသည်။ ဆက်တင်ရန် မူလဖိုင်တွဲကို ပြန်ရွေးပါ။",
+      "ယခင်တင်စာရင်း ပြန်ရပါပြီ။ ဆက်တင်ရန် မူလဖိုင်တွဲ ပြန်ရွေးပါ။",
     attachFolder: "ဖိုင်တွဲ ချိတ်ဆက်မည်",
     pause: "ခေတ္တရပ်မည်",
     resume: "ဆက်လုပ်မည်",
@@ -6287,8 +6268,8 @@ const mm = {
     createBook: "စာအုပ် ဖန်တီးမည်",
     pleaseTryAgain: "ထပ်မံ ကြိုးစားပါ။",
     chooseType: {
-      title: "ဤစာအုပ်ကို မည်သို့ ဖန်တီးလိုပါသလဲ?",
-      description: "လုပ်ငန်းစဉ် တစ်ခု ရွေးပါ။ နောက်မှ ပြောင်း၍မရပါ။",
+      title: "စာအုပ်ကို ဘယ်လိုဖန်တီးမလဲ။",
+      description: "ဖန်တီးမည့်နည်းလမ်း ရွေးပါ။ နောက်မှ ပြောင်း၍မရပါ။",
       editorTitle: "စာအုပ် ရေးမည်",
       editorDescription:
         "ပါဝင်သည့် စာသားတည်းဖြတ်စနစ်ဖြင့် အခန်းလိုက် ဤနေရာတွင် ရေးသားပါ။",
@@ -6335,11 +6316,11 @@ const mm = {
     },
     page: {
       title: "စာအုပ်အားလုံး",
-      description: "MyanFlix စာကြည့်တိုက်ကို ကြည့်ရှုစီမံပါ။",
+      description: "MyanFlix စာကြည့်တိုက် ကြည့်ပြီး စီမံပါ။",
       loadError: "စာကြည့်တိုက်ကို ဖွင့်၍မရပါ။",
       emptyTitle: "စာအုပ် မရှိသေးပါ",
       emptyDescription:
-        "ပထမဆုံး စာအုပ်ကို ဖန်တီးပြီး စာကြည့်တိုက် စတင်တည်ဆောက်ပါ။",
+        "စာကြည့်တိုက် စတင်ရန် ပထမဆုံးစာအုပ် ဖန်တီးပါ။",
       typeFilterPlaceholder: "စာအုပ် အမျိုးအစား",
       allTypes: "အမျိုးအစား အားလုံး",
       statusFilterPlaceholder: "အခြေအနေ",
@@ -6554,13 +6535,13 @@ const mm = {
     page: {
       title: "သရုပ်ဆောင်များ",
       description:
-        "သင့်ကက်တလောက်ရှိ လူပုဂ္ဂိုလ်များနှင့် တစ်ဦးစီ ပါဝင်သည့် ရုပ်ရှင်အရေအတွက်။",
+        "စာရင်းရှိ သရုပ်ဆောင်များနှင့် ပါဝင်သည့် ရုပ်ရှင်အရေအတွက်။",
       add: "သရုပ်ဆောင် ထည့်ရန်",
       searchPlaceholder: "အမည်ဖြင့် ရှာရန်…",
       emptyTitle: "သရုပ်ဆောင် မရှိသေးပါ",
       emptyDescription:
-        "သင့်ရုပ်ရှင်များရှိ လူပုဂ္ဂိုလ်များကို ထည့်ပါ — ၎င်းတို့၏ လက်ရာများကို စုစည်း ရှာဖွေနိုင်ပါမည်။",
-      loadError: "သရုပ်ဆောင်များကို ဖွင့်၍မရပါ။",
+        "သရုပ်ဆောင်များ ထည့်ပြီး ၎င်းတို့ပါဝင်သည့် ရုပ်ရှင်များကို စုစည်းရှာဖွေပါ။",
+      loadError: "သရုပ်ဆောင်စာရင်း ဖွင့်၍မရပါ။",
       deleteTitle: "ဤသရုပ်ဆောင်ကို ဖယ်ရှားမည်လား။",
       deleteDescription: (name: string) =>
         `${name} ကို ကက်တလောက်မှလည်းကောင်း၊ ပါဝင်သည့် ရုပ်ရှင်တိုင်း၏ သရုပ်ဆောင်စာရင်းမှလည်းကောင်း ဖယ်ရှားပါမည်။ ရုပ်ရှင်များကိုမူ မထိခိုက်ပါ။`,
@@ -6602,12 +6583,12 @@ const mm = {
     page: {
       title: "စာရေးဆရာများ",
       description:
-        "စာအုပ်တိုက်ရှိ စာရေးဆရာများနှင့် တစ်ဦးစီ ရေးသားထားသော စာအုပ်အရေအတွက်။",
+        "စာရေးဆရာများနှင့် တစ်ဦးစီ ရေးသော စာအုပ်အရေအတွက်။",
       add: "စာရေးဆရာ ထည့်ရန်",
       searchPlaceholder: "အမည်ဖြင့် ရှာရန်…",
       emptyTitle: "စာရေးဆရာ မရှိသေးပါ",
       emptyDescription:
-        "စာအုပ်များကို ရေးသားသူများကို ထည့်ပါ — ၎င်းတို့၏ စာအုပ်များကို စုစည်း ရှာဖွေနိုင်ပါမည်။",
+        "စာရေးဆရာများ ထည့်ပြီး ၎င်းတို့၏ စာအုပ်များကို စုစည်းရှာဖွေပါ။",
       loadError: "စာရေးဆရာများကို ဖွင့်၍မရပါ။",
       deleteTitle: "ဤစာရေးဆရာကို ဖယ်ရှားမည်လား။",
       deleteDescription: (name: string) =>
@@ -6629,7 +6610,7 @@ const mm = {
       namePlaceholder: "အမည် အပြည့်အစုံ သို့မဟုတ် ကလောင်အမည်",
       photo: "ဓာတ်ပုံ",
       photoHint:
-        "စာရေးဆရာ၏ ဓာတ်ပုံ။ ရွေးချယ်နိုင်သည် — နောက်မှလည်း ထည့်နိုင်ပါသည်။",
+        "စာရေးဆရာပုံ (ရွေးချယ်နိုင်၊ နောက်မှ ထည့်နိုင်သည်)။",
       bio: "ကိုယ်ရေးအကျဉ်း",
       bioPlaceholder: "စာရေးဆရာအကြောင်း အကျဉ်းချုပ် (ရွေးချယ်နိုင်သည်)",
       createdToast: "စာရေးဆရာ ထည့်ပြီးပါပြီ",
@@ -6657,12 +6638,12 @@ const mm = {
     page: {
       title: "အသုံးပြုသူများ",
       description:
-        "အသုံးပြုသူအကောင့်များ၊ ရာထူးနှင့် ဝင်ရောက်ခွင့်ကို စီမံခန့်ခွဲပါ။",
+        "အသုံးပြုသူအကောင့်၊ ရာထူးနှင့် ဝင်ရောက်ခွင့် စီမံပါ။",
       descriptionShort: "အသုံးပြုသူအကောင့်များကို စီမံခန့်ခွဲပါ။",
-      loadError: "အသုံးပြုသူစာရင်းကို ဖွင့်၍မရပါ။",
+      loadError: "အသုံးပြုသူစာရင်း ဖွင့်၍မရပါ။",
       emptyTitle: "အသုံးပြုသူများ မရှိသေးပါ",
-      emptyDescription: "စာရင်းအသစ်သွင်းသူများ ဤနေရာတွင် ပေါ်လာပါမည်။",
-      searchPlaceholder: "အမည်၊ အသုံးပြုသူအမည် သို့မဟုတ် ဖုန်းဖြင့် ရှာမည်...",
+      emptyDescription: "စာရင်းသွင်းသူအသစ်များ ဤနေရာတွင် ပေါ်မည်။",
+      searchPlaceholder: "အမည်၊ အသုံးပြုသူအမည် သို့မဟုတ် ဖုန်းနံပါတ်ဖြင့် ရှာပါ…",
     },
     columns: {
       name: "အမည်",
@@ -6815,7 +6796,7 @@ const mm = {
     page: {
       title: "အသုံးပြုသူ ဆက်နွှယ်မှုများ",
       description:
-        "အကောင့်များသည် မျှဝေသုံးစွဲသည့် ဖုန်းနံပါတ်များ — ကိုယ်ရေးအချက်အလက်ဖုန်းနံပါတ်နှင့် ငွေထုတ်ရာတွင်သုံးသည့်နံပါတ်များဖြင့် မည်သို့ချိတ်ဆက်နေသည်ကို ခြေရာခံပါ။",
+        "ပရိုဖိုင်နှင့် ငွေထုတ်ရာတွင် သုံးသည့် ဖုန်းနံပါတ်တူသော အကောင့်များကို ခြေရာခံပါ။",
       descriptionShort:
         "မျှဝေသုံးသည့် ဖုန်းနံပါတ်ဖြင့် ချိတ်ဆက်နေသော အကောင့်များကို ခြေရာခံပါ။",
       phoneBasedChip: "ဖုန်းနံပါတ်အခြေပြု",
@@ -6938,9 +6919,9 @@ const mm = {
       sharedCount: (count: number) => `တူညီမှု ${count} ခု`,
       profileTag: "ပရိုဖိုင်",
       withdrawalTag: "ငွေထုတ်",
-      emptyTitle: "မည်သည့်အချက်အလက်မျှ မရွေးရသေးပါ",
+      emptyTitle: "မရွေးရသေးပါ",
       emptyDescription:
-        "အသေးစိတ်ကြည့်ရန် အသုံးပြုသူ သို့မဟုတ် ဖုန်းနံပါတ်တစ်ခုကို ရွေးပါ။",
+        "အသေးစိတ်ကြည့်ရန် အသုံးပြုသူ သို့မဟုတ် ဖုန်းနံပါတ် ရွေးပါ။",
       notRecorded: "မှတ်တမ်းမရှိပါ",
     },
     activity: {
@@ -6988,11 +6969,11 @@ const mm = {
       amountPlaceholder: "0",
       balancePreview: "ညှိပြီးနောက် လက်ကျန်ငွေ",
       insufficientBalance:
-        "ဤပမာဏကြောင့် အသုံးပြုသူ၏လက်ကျန်ငွေ သုညအောက် ရောက်သွားပါမည် — လက်ရှိလက်ကျန်ငွေထက် မကျော်လွန်နိုင်ပါ။",
+        "လက်ကျန် သုညအောက် မကျစေရန် လက်ရှိလက်ကျန်ထက် မပိုသော ပမာဏထည့်ပါ။",
       reasonLabel: "အကြောင်းပြချက်",
-      reasonPlaceholder: "အတွင်းမှတ်ချက် — ဤညှိယူမှု အဘယ်ကြောင့် လိုအပ်သနည်း?",
+      reasonPlaceholder: "အတွင်းမှတ်ချက် (ငွေညှိရသည့် အကြောင်းရင်း)",
       reasonNote:
-        "ဝန်ထမ်းမှတ်တမ်းအတွက်သာ သိမ်းဆည်းထားသည် — အသုံးပြုသူထံ အကြောင်းပြချက်မပါဘဲ အကြောင်းကြားပါမည်။",
+        "ဝန်ထမ်းမှတ်တမ်းအတွက်သာ သိမ်းမည်။ အသုံးပြုသူထံ အကြောင်းရင်းမပါဘဲ အသိပေးမည်။",
       save: "ညှိယူမှု အတည်ပြုမည်",
       creditedToast: "လက်ကျန်ငွေ ထည့်ပြီးပါပြီ",
       debitedToast: "လက်ကျန်ငွေ နုတ်ပြီးပါပြီ",
@@ -7001,7 +6982,7 @@ const mm = {
     },
     section: {
       title: "လက်ကျန်ငွေ ညှိယူမှုများ",
-      loadError: "လက်ကျန်ငွေညှိယူမှုများကို ဖွင့်၍မရပါ။",
+      loadError: "လက်ကျန်ငွေညှိမှတ်တမ်း ဖွင့်၍မရပါ။",
       emptyTitle: "ညှိယူမှုများ မရှိသေးပါ",
       emptyDescription:
         "ကိုယ်တိုင်ပြုလုပ်သော လက်ကျန်ငွေညှိယူမှုများ ဤနေရာတွင် ပေါ်လာပါမည်။",
@@ -7027,13 +7008,13 @@ const mm = {
       descriptionShort:
         "အက်ဒမင်ဒက်ရှ်ဘုတ် ဝန်ထမ်းအကောင့်များကို စီမံခန့်ခွဲပါ။",
       description:
-        "Super Admin၊ Admin နှင့် Content Uploader အကောင့်များကို ဖန်တီးပြီး စီမံခန့်ခွဲပါ။",
-      loadError: "ဝန်ထမ်းစာရင်းကို ဖွင့်၍မရပါ။",
+        "Super Admin၊ Admin နှင့် Content Uploader အကောင့်များ ဖန်တီးစီမံပါ။",
+      loadError: "ဝန်ထမ်းစာရင်း ဖွင့်၍မရပါ။",
       createStaff: "ဝန်ထမ်း ဖန်တီးမည်",
       emptyTitle: "ဝန်ထမ်းအကောင့် မရှိသေးပါ",
       emptyDescription:
-        "ဤဒက်ရှ်ဘုတ်ကို တစ်စုံတစ်ယောက်အား ဝင်ရောက်ခွင့်ပေးရန် ဝန်ထမ်းအကောင့်တစ်ခု ဖန်တီးပါ။",
-      searchPlaceholder: "အသုံးပြုသူအမည်ဖြင့် ဝန်ထမ်းရှာမည်...",
+        "ဒက်ရှ်ဘုတ် ဝင်ခွင့်ပေးရန် ဝန်ထမ်းအကောင့် ဖန်တီးပါ။",
+      searchPlaceholder: "အသုံးပြုသူအမည်ဖြင့် ဝန်ထမ်းရှာပါ…",
     },
     columns: {
       username: "အသုံးပြုသူအမည်",
@@ -7114,16 +7095,16 @@ const mm = {
   finance: {
     page: {
       title: "ငွေကြေး",
-      description: "ဝင်ငွေ၊ ငွေလွှဲမှတ်တမ်းများနှင့် ငွေပေးချေမှု စာရင်းအင်းများကို ကြည့်ပါ။",
+      description: "ဝင်ငွေ၊ ငွေလွှဲမှတ်တမ်းနှင့် ငွေပေးချေမှု စာရင်းအင်းများကို ကြည့်ပါ။",
     },
     loadError: "ငွေကြေးဒေတာကို ဖွင့်၍မရပါ။",
     accountsOverview: {
       title: "ငွေပေးချေမှုအကောင့်များ",
       description:
-        "အကောင့်တစ်ခုချင်းစီ၏ စုစုပေါင်းဝင်ငွေ၊ စုစုပေါင်းထွက်ငွေနှင့် လက်ကျန်ငွေ။",
+        "အကောင့်အလိုက် စုစုပေါင်းငွေဝင်၊ ငွေထွက်နှင့် လက်ကျန်။",
       viewAll: "အကောင့်အားလုံး ကြည့်ရန်",
       total: "အကောင့်အားလုံး",
-      loadError: "ငွေပေးချေမှုအကောင့် လက်ကျန်ငွေများကို ဖွင့်၍မရပါ။",
+      loadError: "ငွေပေးချေမှုအကောင့် လက်ကျန်များ ဖွင့်၍မရပါ။",
     },
     dailyRevenue: "နေ့စဉ်ဝင်ငွေ",
     totalTransactions: "စုစုပေါင်းငွေလွှဲမှုများ",
@@ -7135,7 +7116,7 @@ const mm = {
     noTransactionsTitle: "ငွေလွှဲမှုများ မရှိသေးပါ",
     topSpenders: {
       title: "ထိပ်တန်းသုံးစွဲသူများ",
-      description: "စာရင်းသွင်းသူတစ်ဦးစီ၏ တစ်သက်တာအမြင့်ဆုံးသုံးစွဲမှု",
+      description: "စာရင်းသွင်းသူအလိုက် တစ်သက်တာ သုံးစွဲမှုအများဆုံး",
       totalSpent: "စုစုပေါင်းသုံးစွဲမှု",
     },
     recentTable: {
@@ -7184,19 +7165,19 @@ const mm = {
     page: {
       title: "ငွေသွင်းမှတ်တမ်းများ",
       description:
-        "ပိုက်ဆံအိတ်ထဲ ငွေဖြည့်ရန် တောင်းဆိုချက်များကို စစ်ဆေးပြီး အတည်ပြုပါ။",
+        "ပိုက်ဆံအိတ် ငွေဖြည့်တောင်းဆိုချက်များ စစ်ပြီး အတည်ပြုပါ။",
     },
-    loadError: "ငွေသွင်းမှတ်တမ်းများကို ဖွင့်လို့ မရပါ။",
+    loadError: "ငွေသွင်းမှတ်တမ်းများ ဖွင့်၍မရပါ။",
     emptyTitle: "ငွေသွင်းမှတ်တမ်း မရှိသေးပါ",
-    emptyDescription: "ငွေသွင်းတောင်းဆိုချက်များ ဤနေရာတွင် ပေါ်လာပါမည်။",
+    emptyDescription: "ငွေသွင်းတောင်းဆိုချက်များ ဤနေရာတွင် ပေါ်မည်။",
     searchPlaceholder:
       "အမည်၊ အသုံးပြုသူအမည် သို့မဟုတ် ဖုန်းနံပါတ်ဖြင့် ရှာပါ…",
-    pendingAmount: "အတည်ပြုရန် ကျန်သည့် ငွေပမာဏ",
+    pendingAmount: "အတည်ပြုရန် ကျန်သော ပမာဏ",
     approvedAmount: "အတည်ပြုပြီး ငွေပမာဏ",
     totalDeposits: "ငွေသွင်းမှတ်တမ်း စုစုပေါင်း",
-    approvedToast: "ငွေသွင်း အတည်ပြုပြီးပါပြီ",
+    approvedToast: "ငွေသွင်း အတည်ပြုပြီး",
     approvedDescription: (name: string) =>
-      `${name} ၏ ပိုက်ဆံအိတ်လက်ကျန်ငွေကို ပြင်ဆင်ပြီးပါပြီ။`,
+      `${name} ၏ ပိုက်ဆံအိတ်လက်ကျန် ပြင်ပြီးပါပြီ။`,
     approveFailedToast: "ငွေသွင်းကို အတည်ပြု၍မရပါ",
     notifications: {
       newRequestTitle: "ငွေသွင်းတောင်းဆိုချက်အသစ်",
@@ -7215,11 +7196,11 @@ const mm = {
         reference: string,
       ) => `${userName} · ${method} ဖြင့် ${amount} (ငွေလွှဲ ID ${reference})`,
       reasonLabel: "အကြောင်းပြချက်",
-      reasonPlaceholder: "ဥပမာ − ငွေလွှဲ ID သည် ဘဏ်မှတ်တမ်းနှင့် မကိုက်ညီပါ",
-      reasonRequired: "ငြင်းပယ်ရသည့် အကြောင်းပြချက် လိုအပ်ပါသည်။",
+      reasonPlaceholder: "ဥပမာ — ငွေလွှဲ ID နှင့် ဘဏ်မှတ်တမ်း မကိုက်ညီပါ",
+      reasonRequired: "ငြင်းပယ်ရသည့် အကြောင်းပြချက် ထည့်ပါ။",
       rejectFailedFallback: "ငွေသွင်းကို ငြင်းပယ်၍မရပါ",
       reject: "ငွေသွင်း ငြင်းပယ်မည်",
-      rejectedToast: "ငွေသွင်း ငြင်းပယ်ပြီးပါပြီ",
+      rejectedToast: "ငွေသွင်း ငြင်းပယ်ပြီး",
       rejectedDescription: (name: string) =>
         `${name} ၏ငွေသွင်းကို ငြင်းပယ်ပြီးပါပြီ။`,
     },
@@ -7234,10 +7215,10 @@ const mm = {
       dateTimeLabel: "ငွေလွှဲရက်စွဲနှင့်အချိန်",
       now: "ယခု",
       pickDateTime: "ရက်စွဲနှင့်အချိန် ရွေးပါ",
-      onlyTimeStored: " · လောလောဆယ် အချိန်ကိုသာ သိမ်းထားပါသည်",
-      onlyTimeStoredTitle: "မှတ်တမ်းတွင် နာရီအချိန်ကိုသာ သိမ်းထားပါသည်",
-      savedToast: "အသုံးပြုသူ၏ငွေသွင်းအကောင့် သိမ်းပြီးပါပြီ",
-      saveFailedToast: "အသုံးပြုသူ၏ငွေသွင်းအကောင့်ကို သိမ်း၍မရပါ",
+      onlyTimeStored: " · လောလောဆယ် ငွေလွှဲချိန်ကိုသာ သိမ်းသည်",
+      onlyTimeStoredTitle: "မှတ်တမ်းတွင် ငွေလွှဲချိန်ကိုသာ သိမ်းပါသည်",
+      savedToast: "အသုံးပြုသူ၏ ငွေသွင်းအကောင့် သိမ်းပြီး",
+      saveFailedToast: "အသုံးပြုသူ၏ ငွေသွင်းအကောင့် သိမ်း၍မရပါ",
       editAriaLabel: "အသုံးပြုသူ၏ငွေသွင်းအကောင့် ပြင်ဆင်မည်",
     },
     receivingAccountCell: {
@@ -7246,12 +7227,12 @@ const mm = {
       declaredTitle: "အသုံးပြုသူ ရွေးထားသော အကောင့်",
       heading: "လက်ခံအကောင့်",
       subtext:
-        "ငွေဝင်ခဲ့သည့် ကုမ္ပဏီအကောင့်ကို ရွေးပါ။ ဖျောက်ထားသော အကောင့်များလည်း ပါဝင်ပါသည်။",
+        "ငွေဝင်သည့် ကုမ္ပဏီအကောင့် ရွေးပါ။ ဖျောက်ထားသော အကောင့်များလည်း ပါသည်။",
       accountLabel: "လက်ခံအကောင့်",
       accountPlaceholder: "ကုမ္ပဏီအကောင့်တစ်ခု ရွေးပါ…",
       hidden: "ဖျောက်ထားသည်",
       missingAccount: "စာရင်းတွင် မရှိတော့ပါ",
-      savedToast: "လက်ခံအကောင့် သိမ်းပြီးပါပြီ",
+      savedToast: "လက်ခံအကောင့် သိမ်းပြီး",
       saveFailedToast: "လက်ခံအကောင့်ကို သိမ်း၍မရပါ",
       editAriaLabel: "လက်ခံအကောင့် ပြင်ဆင်မည်",
     },
@@ -7259,30 +7240,30 @@ const mm = {
       recordButton: "ငွေသွင်း မှတ်တမ်းတင်မည်",
       title: "ငွေသွင်း မှတ်တမ်းတင်မည်",
       description:
-        "ပုံမှန်တောင်းဆိုချက် မတင်ဘဲ ဝင်လာသောငွေကို မှတ်တမ်းတင်ပါ။ ငွေသွင်းမှုကို ချက်ချင်း အတည်ပြုပြီး အသုံးပြုသူ၏ ပိုက်ဆံအိတ်ထဲ ထည့်ပေးပါမည်။",
+        "ပုံမှန်တောင်းဆိုချက်မတင်ဘဲ ဝင်လာသည့်ငွေကို မှတ်တမ်းတင်ပါ။ ချက်ချင်း အတည်ပြုပြီး အသုံးပြုသူ၏ ပိုက်ဆံအိတ်ထဲ ထည့်မည်။",
       userLabel: "အသုံးပြုသူ",
       userSearchPlaceholder: "အမည် သို့မဟုတ် ဖုန်းနံပါတ်ဖြင့် ရှာပါ…",
       userSearching: "ရှာဖွေနေသည်…",
       userNoResults: "အသုံးပြုသူ မတွေ့ပါ",
       userSearchForbidden:
-        "သင့်ရာထူးဖြင့် ငွေသွင်းရန် ဖောက်သည်ကို ရှာခွင့်မရှိပါ။ ခွင့်ပြုချက်များကို စစ်ဆေးရန် Super Admin ကို မေးပါ။",
+        "သင့်ရာထူးဖြင့် ငွေသွင်းမည့်သူ ရှာခွင့်မရှိပါ။ Super Admin ထံ ခွင့်ပြုချက် စစ်ဆေးပါ။",
       userSearchFailed:
-        "ဖောက်သည်များကို ရှာ၍မရပါ။ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။",
+        "ဖောက်သည်များ ရှာ၍မရပါ။ အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ။",
       clearUserAriaLabel: "အသုံးပြုသူ ပြောင်းမည်",
       amountLabel: "ပမာဏ (Ks)",
       amountPlaceholder: "0",
       destinationAccountLabel: "လက်ခံအကောင့်",
       destinationAccountPlaceholder: "ကုမ္ပဏီအကောင့်တစ်ခု ရွေးပါ…",
       referenceLabel: "ငွေလွှဲ ID",
-      referencePlaceholder: "ငွေလွှဲ ID နောက်ဆုံး ဂဏန်း ၆ လုံး",
+      referencePlaceholder: "ငွေလွှဲ ID နောက်ဆုံး ၆ လုံး",
       referenceHint:
-        "ငွေသွင်းတောင်းဆိုချက်တွင် သုံးသည့် ပုံစံအတိုင်း ဂဏန်း ၆ လုံး အတိအကျ ထည့်ပါ။",
+        "ငွေသွင်းတောင်းဆိုချက်ပုံစံအတိုင်း ဂဏန်း ၆ လုံးတိတိ ထည့်ပါ။",
       dateTimeLabel: "ငွေလွှဲရက်စွဲနှင့်အချိန်",
       now: "ယခု",
       pickDateTime: "ရက်စွဲနှင့်အချိန် ရွေးပါ",
-      onlyTimeStored: " · လောလောဆယ် အချိန်ကိုသာ သိမ်းထားပါသည်",
+      onlyTimeStored: " · လောလောဆယ် ငွေလွှဲချိန်ကိုသာ သိမ်းသည်",
       save: "ငွေသွင်း မှတ်တမ်းတင်မည်",
-      savedToast: "ငွေသွင်း မှတ်တမ်းတင်ပြီးပါပြီ",
+      savedToast: "ငွေသွင်း မှတ်တမ်းတင်ပြီး",
       savedDescription: (name: string) =>
         `${name} ၏လက်ကျန်ငွေထဲ ထည့်ပေးပြီးပါပြီ။`,
     },
@@ -7302,45 +7283,50 @@ const mm = {
     page: {
       title: "ငွေထုတ်မှတ်တမ်းများ",
       description:
-        "ပိုက်ဆံအိတ်မှ ငွေထုတ်ရန် တောင်းဆိုချက်များကို စစ်ဆေးပြီး အတည်ပြုပါ။",
+        "ပိုက်ဆံအိတ် ငွေထုတ်တောင်းဆိုချက်များ စစ်ပြီး အတည်ပြုပါ။",
     },
     payoutPreparation: {
-      title: "KBZPay ဖြင့် ငွေလွှဲရန် ပြင်ဆင်ပါ",
+      title: "KBZPay ငွေလွှဲပြင်ဆင်မှု",
       open: "ငွေလွှဲ ပြင်ဆင်မည်",
-      account: "ကုမ္ပဏီ၏ KBZPay အကောင့်",
-      selectAccount: "ဖုန်းနှင့် ချိတ်ထားသော အကောင့်ကို ရွေးပါ",
+      account: "ကုမ္ပဏီ KBZPay အကောင့်",
+      selectAccount: "ဖုန်းနှင့်ချိတ်ထားသည့် အကောင့် ရွေးပါ",
       notes: "ငွေလွှဲမှတ်ချက်",
-      noteFormat: "မှတ်ချက်တွင် အင်္ဂလိပ်အက္ခရာ၊ ဂဏန်း၊ နေရာလွတ် သို့မဟုတ် . , - _ ကို သုံးပါ။",
+      noteFormat: "အင်္ဂလိပ်စာလုံး၊ ဂဏန်း၊ နေရာလွတ်နှင့် . , - _ သာ သုံးပါ။",
       queue: "Bank Monitor သို့ ပို့မည်",
       retry: "ငွေလွှဲမှုကို ပြန်စစ်မည်",
-      prepareAgain: "ငွေလွှဲရန် ပြန်ပြင်ဆင်မည်",
-      expired: "ထပ်မလုပ်မီ KBZPay ငွေလွှဲမှတ်တမ်းကို စစ်ပါ။ ယခင်ငွေလွှဲမှု မအောင်မြင်ခဲ့မှသာ ထပ်လုပ်ပါ။",
+      reviewInstructions: "ငွေထုတ်ပမာဏကို ဆိုင်းငံ့ထားပါသည်။ KBZPay တွင် စစ်ပါ။ ပြေစာမရှိရုံဖြင့် ငွေလွှဲမအောင်မြင်ကြောင်း အတည်မပြုနိုင်ပါ။",
+      failureReference: "KBZPay ငွေလွှဲမအောင်မြင်မှု အထောက်အထားအမှတ်",
+      transactionId: "KBZPay ငွေလွှဲ ID အပြည့်အစုံ",
+      matchReceipt: "ငွေလွှဲပြေစာနှင့် တိုက်စစ်မည်",
+      waitingForReceipt: (code: string) => `ငွေလွှဲ ${code} ပြေစာ စောင့်နေသည်။ လိုအပ်လျှင် ချိတ်ထားသည့်ဖုန်းတွင် မူရင်း KBZPay ပြေစာ ဖွင့်ပါ။`,
+      finalFailureConfirmed: "ဖုန်းပေါ်ရှိ ငွေလွှဲလုပ်ငန်းစဉ် ပြီးဆုံးပြီး ဤငွေလွှဲမှု မအောင်မြင်ကြောင်း KBZPay အတည်ပြုထားပါသည်။",
+      recordFailure: "ငွေလွှဲမအောင်မြင်မှု မှတ်တမ်းတင်မည်",
       unavailable: "Bank Monitor အခြေအနေ စစ်ဆေးနေသည်…",
-      statusUnavailable: "ငွေလွှဲမှုအခြေအနေကို မဖွင့်နိုင်ပါ။ ပြန်စစ်နေသည်…",
-      instructions: "Bank Monitor က အပေါ်တွင် ပြထားသည့် လက်ခံသူနှင့် ငွေပမာဏကို အသုံးပြုပါမည်။",
+      statusUnavailable: "ငွေလွှဲအခြေအနေ မရပါ။ ပြန်စစ်နေသည်…",
+      instructions: "Bank Monitor က အပေါ်ရှိ လက်ခံသူနှင့် ငွေပမာဏကို သုံးမည်။",
       receipt: "KBZPay ငွေလွှဲပြေစာ ကြည့်မည်",
       receiptVerified: "ငွေလွှဲပြေစာ စစ်ဆေးပြီး",
       states: {
-        QUEUED: "ချိတ်ထားသော ဖုန်းကို စောင့်နေသည်",
-        CHECKING: "Bank Monitor က ငွေလွှဲအချက်အလက် စစ်ဆေးနေသည်",
-        BLOCKED: "ငွေလွှဲမှု စစ်ဆေး၍မရပါ",
-        READY: "ဖုန်းတွင် ငွေလွှဲရန် ပြင်ဆင်ပြီးပါပြီ။ ဝန်ထမ်း စစ်ဆေးရန် စောင့်နေသည်။",
-        NEEDS_REVIEW: "KBZPay ငွေလွှဲမှုကို ပြန်စစ်ရန် လိုပါသည်",
-        RECEIPT_SAVED: "KBZPay ငွေလွှဲပြေစာ သိမ်းပြီးပါပြီ",
+        QUEUED: "ချိတ်ထားသည့်ဖုန်းကို စောင့်နေသည်",
+        CHECKING: "Bank Monitor ငွေလွှဲအချက်အလက် စစ်နေသည်",
+        BLOCKED: "ငွေလွှဲ စစ်၍မရပါ",
+        READY: "KBZPay ပြေစာ စောင့်နေသည်",
+        NEEDS_REVIEW: "KBZPay ငွေလွှဲ ပြန်စစ်ရန်လိုသည်",
+        RECEIPT_SAVED: "KBZPay ပြေစာ သိမ်းပြီး",
       },
     },
-    loadError: "ငွေထုတ်မှတ်တမ်းများကို ဖွင့်လို့ မရပါ။",
+    loadError: "ငွေထုတ်မှတ်တမ်းများ ဖွင့်၍မရပါ။",
     emptyTitle: "ငွေထုတ်မှတ်တမ်း မရှိသေးပါ",
     emptyDescription:
-      "ငွေထုတ်တောင်းဆိုချက်များ ဤနေရာတွင် ပေါ်လာပါမည်။",
+      "ငွေထုတ်တောင်းဆိုချက်များ ဤနေရာတွင် ပေါ်မည်။",
     searchPlaceholder:
       "အမည်၊ အသုံးပြုသူအမည် သို့မဟုတ် ဖုန်းနံပါတ်ဖြင့် ရှာပါ…",
-    pendingAmount: "အတည်ပြုရန် ကျန်သည့် ငွေပမာဏ",
+    pendingAmount: "အတည်ပြုရန် ကျန်သော ပမာဏ",
     approvedAmount: "အတည်ပြုပြီး ငွေပမာဏ",
     totalWithdrawals: "ငွေထုတ်မှတ်တမ်း စုစုပေါင်း",
-    approvedToast: "ငွေထုတ် အတည်ပြုပြီးပါပြီ",
+    approvedToast: "ငွေထုတ် အတည်ပြုပြီး",
     approvedDescription: (name: string) =>
-      `${name} ၏ ငွေထုတ်တောင်းဆိုချက်ကို အတည်ပြုပြီးပါပြီ။ တောင်းဆိုစဉ်က ပိုက်ဆံအိတ်မှ သီးသန့်ဖယ်ထားသော ငွေကို အသုံးပြုပါသည်။`,
+      `${name} ၏ ငွေထုတ်မှု အတည်ပြုပြီးပါပြီ။ တောင်းဆိုချိန်က ပိုက်ဆံအိတ်မှ ဖယ်ထားသည့်ငွေကို သုံးပါသည်။`,
     approveFailedToast: "ငွေထုတ်ကို အတည်ပြု၍မရပါ",
     rejectDialog: {
       title: "ငွေထုတ် ငြင်းပယ်မည်",
@@ -7352,14 +7338,14 @@ const mm = {
       ) => `${userName} · ${accountName} (${accountType}) သို့ ${amount}`,
       reasonLabel: "အကြောင်းပြချက်",
       reasonPlaceholder: "ဥပမာ - အကောင့်အသေးစိတ်ကို အတည်ပြု၍မရပါ",
-      reasonRequired: "ငြင်းပယ်ရသည့် အကြောင်းပြချက် လိုအပ်ပါသည်။",
+      reasonRequired: "ငြင်းပယ်ရသည့် အကြောင်းပြချက် ထည့်ပါ။",
       rejectFailedFallback: "ငွေထုတ်ကို ငြင်းပယ်၍မရပါ",
       reject: "ငွေထုတ် ငြင်းပယ်မည်",
-      rejectedToast: "ငွေထုတ် ငြင်းပယ်ပြီးပါပြီ",
+      rejectedToast: "ငွေထုတ် ငြင်းပယ်ပြီး",
       rejectedDescription: (name: string) =>
-        `${name} ၏ ငွေထုတ်တောင်းဆိုချက်ကို ငြင်းပယ်ပြီး ဖယ်ထားသည့်ငွေကို ပိုက်ဆံအိတ်ထဲ ပြန်ထည့်ပေးပြီးပါပြီ။`,
+        `${name} ၏ ငွေထုတ်မှု ငြင်းပယ်ပြီး ဖယ်ထားသည့်ငွေကို ပိုက်ဆံအိတ်ထဲ ပြန်ထည့်ပြီးပါပြီ။`,
       refundNote:
-        "ဤငွေပမာဏကို တောင်းဆိုချိန်တွင် အသုံးပြုသူ၏ ပိုက်ဆံအိတ်မှ သီးသန့်ဖယ်ထားပါသည်။ ငြင်းပယ်ပါက ပိုက်ဆံအိတ်ထဲ ပြန်ထည့်ပေးပါမည်။",
+        "တောင်းဆိုချိန်တွင် အသုံးပြုသူ၏ ပိုက်ဆံအိတ်မှ ဤငွေကို ဖယ်ထားပါသည်။ ငြင်းပယ်လျှင် ပြန်ထည့်ပေးမည်။",
     },
     transferAccountCell: {
       notAdded: "မထည့်ရသေးပါ",
@@ -7368,7 +7354,7 @@ const mm = {
       quickFillPlaceholder: "ကုမ္ပဏီအကောင့်တစ်ခု ရွေးပါ…",
       txnCodeLabel: "ငွေလွှဲကုဒ် (နောက်ဆုံး ၆ လုံး)",
       txnCodePlaceholder: "AB12CD",
-      codeLengthError: "ကုဒ်သည် အတိအကျ ၆ လုံးဖြစ်ရပါမည်",
+      codeLengthError: "ကုဒ် ၆ လုံးတိတိ ထည့်ပါ။",
       accountNameLabel: "အကောင့်အမည်",
       accountNamePlaceholder: "အကောင့်ပိုင်ရှင်အမည်",
       accountNumberLabel: "ဖုန်းနံပါတ် / အကောင့်နံပါတ်",
@@ -7376,9 +7362,9 @@ const mm = {
       dateTimeLabel: "ငွေလွှဲရက်စွဲနှင့်အချိန်",
       now: "ယခု",
       pickDateTime: "ရက်စွဲနှင့်အချိန် ရွေးပါ",
-      onlyTimeStored: " · လောလောဆယ် အချိန်ကိုသာ သိမ်းထားပါသည်",
-      onlyTimeStoredTitle: "မှတ်တမ်းတွင် နာရီအချိန်ကိုသာ သိမ်းထားပါသည်",
-      savedToast: "ငွေလွှဲအကောင့် သိမ်းပြီးပါပြီ",
+      onlyTimeStored: " · လောလောဆယ် ငွေလွှဲချိန်ကိုသာ သိမ်းသည်",
+      onlyTimeStoredTitle: "မှတ်တမ်းတွင် ငွေလွှဲချိန်ကိုသာ သိမ်းပါသည်",
+      savedToast: "ငွေလွှဲအကောင့် သိမ်းပြီး",
       saveFailedToast: "ငွေလွှဲအကောင့်ကို သိမ်း၍မရပါ",
       editAriaLabel: "ငွေလွှဲအကောင့် ပြင်ဆင်မည်",
     },
@@ -7393,7 +7379,7 @@ const mm = {
     },
     viewDialog: {
       title: "ငွေထုတ်တောင်းဆိုချက်",
-      description: "ဤငွေထုတ်တောင်းဆိုချက်၏ အချက်အလက်များကို ကြည့်ပါ။",
+      description: "ဤငွေထုတ်တောင်းဆိုချက်၏ အသေးစိတ်ကို ကြည့်ပါ။",
       user: "အသုံးပြုသူ",
       phone: "ဖုန်းနံပါတ်",
       email: "အီးမေးလ်",
@@ -7416,8 +7402,8 @@ const mm = {
   },
   verification: {
     columns: {
-      bankMatch: "ဘဏ်မှတ်တမ်း တိုက်စစ်မှု",
-      risk: "စစ်ဆေးမှု သတိပေးအဆင့်",
+      bankMatch: "ဘဏ်တိုက်စစ်ချက်",
+      risk: "သတိပေးအဆင့်",
     },
     status: {
       UNVERIFIED: "မစစ်ဆေးရသေး",
@@ -7431,6 +7417,7 @@ const mm = {
       MEDIUM: "အလယ်အလတ်",
       HIGH: "မြင့်",
       none: "အဆင့်မသတ်မှတ်ရသေး",
+      senderNameMismatch: "ငွေလွှဲသူအမည် မတူပါ",
     },
     filters: {
       all: "အားလုံး",
@@ -7441,11 +7428,11 @@ const mm = {
       noBankTransaction: "ဘဏ်ငွေလွှဲ မတွေ့ပါ",
     },
     modal: {
-      title: "တိုက်စစ်ထားသည့် အချက်အလက်များ",
-      description: "တင်သွင်းချက်နှင့် ဘဏ်မှ တွေ့ရှိချက်ကို နှိုင်းယှဉ်ကြည့်ပါ။",
-      openAriaLabel: "စိစစ်မှု အသေးစိတ် ဖွင့်မည်",
+      title: "တိုက်စစ်မှု အသေးစိတ်",
+      description: "တင်သွင်းချက်နှင့် ဘဏ်မှတ်တမ်းကို နှိုင်းယှဉ်ပါ။",
+      openAriaLabel: "တိုက်စစ်မှု အသေးစိတ် ဖွင့်မည်",
       submittedSection: "အသုံးပြုသူ တင်သွင်းချက်",
-      approvedSection: "အတည်ပြုထားသော အချက်အလက်",
+      approvedSection: "ဝန်ထမ်း အတည်ပြုချက်",
       bankSection: "ဘဏ်ငွေလွှဲမှတ်တမ်း",
       amount: "ပမာဏ",
       reference: "ငွေလွှဲ ID (နောက်ဆုံး ၆ လုံး)",
@@ -7455,11 +7442,11 @@ const mm = {
       accountNotDeclared: "မဖော်ပြထားပါ",
       submittedAt: "တင်သွင်းချိန်",
       approvedAt: "အတည်ပြုချိန်",
-      declaredTransferAt: "အသုံးပြုသူ ဖော်ပြသော လွှဲပြောင်းချိန်",
+      declaredTransferAt: "အသုံးပြုသူ ဖော်ပြသည့် ငွေလွှဲချိန်",
       bankTime: "ဘဏ်မှတ်တမ်းပါ ငွေလွှဲချိန်",
       checkedAt: "စစ်ဆေးချိန်",
       notChecked: "မစစ်ဆေးရသေးပါ",
-      waitingForBank: "ဘဏ်အကြောင်းကြားချက်ကို စောင့်နေသည်",
+      waitingForBank: "ဘဏ်အသိပေးချက် စောင့်နေသည်",
       timeGap: "အချိန်ကွာခြားချက်",
       submittedAfterBank: (gap: string) =>
         `ဘဏ်ငွေလွှဲပြီး ${gap} အကြာတွင် တင်သွင်းသည်`,
@@ -7471,90 +7458,73 @@ const mm = {
         `ငွေထုတ်ပေးပြီး ${gap} အကြာတွင် အတည်ပြုသည်`,
       reasonsSection: "အကြောင်းရင်းများ",
       noReasons: "ပြဿနာ မတွေ့ပါ",
-      suggestedAction: "အကြံပြုချက်",
       screenshotSection: "ဘဏ်အက်ပ်မှ ပြေစာပုံ",
       screenshotLoading: "ပုံ ဖွင့်နေသည်…",
       noScreenshot: "ပုံ မရှိပါ",
       screenshotBlockedHint:
-        "ဤဖုန်းတွင် ဘဏ်အက်ပ်က မျက်နှာပြင်ပုံရိုက်ခြင်းကို ပိတ်ထားသည်။",
+        "ဤဖုန်းတွင် ဘဏ်အက်ပ်က ဖန်သားပြင်ပုံ ရိုက်ခွင့်ပိတ်ထားပါသည်။",
       screenshotRestricted:
-        "ပြေစာပုံကို ကြည့်ရန် ဘဏ်အထောက်အထား ကြည့်ရှုခွင့် လိုအပ်ပါသည်။",
+        "ပြေစာပုံကြည့်ရန် ဘဏ်အထောက်အထား ကြည့်ခွင့်လိုသည်။",
       screenshotLoadError: "ပုံကို ဖွင့်၍မရပါ။",
-      openFullSize: "အရွယ်အစားအပြည့် ဖွင့်မည်",
+      openFullSize: "ပုံအပြည့် ဖွင့်မည်",
       transactionId: "ဘဏ်ငွေလွှဲမှတ်တမ်း",
       depositorName: "ငွေသွင်းသူအမည်",
-      depositorNameNotSet: "ပြသမည့်အမည် မရှိပါ (နှိုင်းယှဉ်မထားပါ)",
-      senderName: "ဘဏ်မှတ်တမ်းပါ ပေးပို့သူအမည်",
+      depositorNameNotSet: "ပြသမည့်အမည် မရှိပါ (မတိုက်စစ်ပါ)",
+      senderName: "ငွေလွှဲသူအမည် (ဘဏ်)",
       senderNameUnknown: "မရရှိပါ",
       postingDevice:
-        "ဖုန်း စီရီရယ်နံပါတ် (စောင့်ကြည့်စက်က အစီရင်ခံသည့်အတိုင်း)",
+        "ဖုန်းစက်နံပါတ် (Bank Monitor ပေးပို့ချက်)",
     },
     reasons: {
-      AMOUNT_MISMATCH: "ငွေပမာဏနှင့် ဘဏ်မှတ်တမ်း မကိုက်ညီပါ",
+      AMOUNT_MISMATCH: "ပမာဏနှင့် ဘဏ်မှတ်တမ်း မကိုက်ညီပါ",
       CODE_MISMATCH: "ငွေလွှဲ ID နှင့် ဘဏ်မှတ်တမ်း မကိုက်ညီပါ",
-      DUPLICATE_REFERENCE: "ဤငွေလွှဲ ID ကို အခြားငွေသွင်းတောင်းဆိုချက်တွင် သုံးထားပါသည်",
+      DUPLICATE_REFERENCE: "ဤငွေလွှဲ ID ကို အခြားငွေသွင်းမှုတွင် သုံးထားသည်",
       SHARED_REFERENCE_ACROSS_USERS:
-        "အခြားအသုံးပြုသူထံမှ ကိုးကားနံပါတ်နှင့် ပမာဏ တူညီသည်",
+        "အခြားအသုံးပြုသူနှင့် ငွေလွှဲ ID၊ ပမာဏ တူသည်",
       TIME_GAP_TOO_LARGE: "ငွေလွှဲပြီး အချိန်ကြာမှ တင်သွင်းသည်",
       SUBMITTED_BEFORE_TRANSFER: "ဘဏ်ငွေလွှဲမတိုင်မီ တင်သွင်းသည်",
-      VELOCITY: "အချိန်တိုအတွင်း ငွေသွင်းများ အများအပြား",
+      VELOCITY: "အချိန်တိုအတွင်း အကြိမ်များစွာ ငွေသွင်းထားသည်",
       AMBIGUOUS_MATCH:
-        "ဘဏ်ငွေလွှဲမှတ်တမ်းနှင့် ကိုက်ညီသော တောင်းဆိုချက် တစ်ခုထက်ပိုပါသည်",
+        "ဘဏ်မှတ်တမ်းနှင့် ကိုက်ညီသည့် တောင်းဆိုချက် တစ်ခုထက်ပိုသည်",
       NO_BANK_TRANSACTION: "၂၄ နာရီအတွင်း ဘဏ်ငွေလွှဲ မတွေ့ပါ",
-      DUPLICATE_PAYOUT_CODE: "ငွေထုတ်ကုဒ်ကို အခြားငွေထုတ်တွင် သုံးပြီးဖြစ်သည်",
+      DUPLICATE_PAYOUT_CODE: "ငွေထုတ်ကုဒ်ကို အခြားငွေထုတ်မှုတွင် သုံးထားသည်",
       COUNTERPARTY_MISMATCH:
-        "ဘဏ်မှ ပေးပို့သူအမည်သည် ငွေသွင်းသူအမည်နှင့် မတူညီပါ",
-      NO_SCREENSHOT: "ဘဏ်အက်ပ်မှ ပြေစာပုံ မရောက်သေးပါ",
-    },
-    suggested: {
-      matched: "အတည်ပြုရန် သင့်လျော်သည်။",
-      suspicious: "ဘဏ်စာရင်းနှင့် မတိုက်ဆိုင်မီ အတည်မပြုပါနှင့်။",
-      pendingReview:
-        "အမှတ်အသားပြထားသော အချက်များကို စစ်ဆေးပြီး အတည်ပြု သို့မဟုတ် ငြင်းပယ်ပါ။",
-      awaiting: "အတည်မပြုမီ ဘဏ်အသိပေးချက်ကို စောင့်ပါ။",
-      noBank: "အသုံးပြုသူထံမှ ပြေစာတောင်းပါ သို့မဟုတ် ငြင်းပယ်ပါ။",
-      withdrawalMatched: "ငွေထုတ်မှုသည် ဘဏ်ငွေလွှဲမှတ်တမ်းနှင့် ကိုက်ညီပါသည်။",
-      withdrawalSuspicious:
-        "ဤငွေထုတ်ကို ဘဏ်စာရင်းနှင့် တိုက်ဆိုင်စစ်ဆေးပြီး မှတ်တမ်းတင်ထားသောကုဒ် မှားနေပါက ပြင်ပါ။",
-      withdrawalPendingReview:
-        "အမှတ်အသားပြထားသော ငွေထုတ်များကို စစ်ဆေးပြီး မှန်ကန်သောကုဒ်ကို မှတ်တမ်းတင်ပါ။",
-      withdrawalAwaiting: "ဘဏ်၏ ငွေထုတ်အသိပေးချက်ကို စောင့်နေသည်။",
-      withdrawalNoBank:
-        "၂၄ နာရီအတွင်း ငွေထုတ်အသိပေးချက် မရှိပါ — ဘဏ်အက်ပ်တွင် စစ်ဆေးပါ။",
+        "ဘဏ်မှတ်တမ်းပါ ငွေလွှဲသူနှင့် ငွေသွင်းသူအမည် မတူပါ",
+      NO_SCREENSHOT: "ဘဏ်ပြေစာပုံ မရသေးပါ",
     },
     actions: {
       markReviewed: "စစ်ဆေးပြီးဟု မှတ်သားမည်",
       confirmSuspicious: "သံသယရှိသည်ဟု အတည်ပြုမည်",
       unlink: "ဘဏ်အချက်အလက် ဖြုတ်မည်",
       unlinkConfirm:
-        "ပြန်လည်တိုက်စစ်နိုင်ရန် ချိတ်ထားသော ဘဏ်မှတ်တမ်းကို ဖြုတ်မလား?",
-      noteLabel: "မှတ်ချက် (မထည့်လည်း ရပါသည်)",
-      notePlaceholder: "ဤဆုံးဖြတ်ချက် ချရသည့် အကြောင်းရင်း",
-      reviewedToast: "စိစစ်မှု အပ်ဒိတ်လုပ်ပြီးပါပြီ",
-      reviewFailedToast: "စိစစ်မှု အပ်ဒိတ်လုပ်၍မရပါ",
+        "ပြန်တိုက်စစ်ရန် ချိတ်ထားသည့် ဘဏ်မှတ်တမ်းကို ဖြုတ်မလား။",
+      noteLabel: "မှတ်ချက် (မထည့်လည်းရ)",
+      notePlaceholder: "ဆုံးဖြတ်ရသည့် အကြောင်းရင်း",
+      reviewedToast: "စိစစ်ချက် ပြင်ပြီးပါပြီ",
+      reviewFailedToast: "စိစစ်ချက် ပြင်၍မရပါ",
       approveSuspiciousTitle: "သံသယရှိသော ငွေသွင်းကို အတည်ပြုမလား?",
       approveSuspiciousDescription:
-        "ဘဏ်အချက်အလက်များသည် အသုံးပြုသူ တင်သွင်းချက်နှင့် မကိုက်ညီပါ။ မည်သို့ပင်ဖြစ်စေ အတည်ပြုမလား?",
+        "ဘဏ်မှတ်တမ်းနှင့် အသုံးပြုသူ တင်သွင်းချက် မကိုက်ညီပါ။ ဆက်အတည်ပြုမလား။",
       approveSuspiciousWithdrawalTitle: "သံသယရှိသော ငွေထုတ်ကို အတည်ပြုမလား?",
       approveSuspiciousWithdrawalDescription:
-        "ဤတောင်းဆိုချက်ကို လိမ်လည်မှုစစ်ဆေးချက်များက အမှတ်အသားပြထားသည်။ မည်သို့ပင်ဖြစ်စေ အတည်ပြုမလား?",
-      approveAnyway: "ဆက်ပြီး အတည်ပြုမည်",
+        "လိမ်လည်မှုစစ်ဆေးချက်တွင် ဤတောင်းဆိုချက်ကို သတိပေးထားပါသည်။ ဆက်အတည်ပြုမလား။",
+      approveAnyway: "ဆက်အတည်ပြုမည်",
       amountMismatchNotice: (typed: string, bank: string) =>
-        `အသုံးပြုသူက ${typed} ဟု ရိုက်ထည့်သော်လည်း ဘဏ်က ${bank} ကို တွေ့ရှိသည်။ ဘဏ်က တွေ့ရှိသော ပမာဏကိုသာ ထည့်ပေးနိုင်ပါသည်။`,
+        `တင်သွင်းပမာဏ ${typed} · ဘဏ်မှတ်တမ်း ${bank}။ ဘဏ်မှတ်တမ်းပါ ပမာဏကိုသာ ထည့်ပေးနိုင်သည်။`,
       creditBankAmountLabel: (bank: string) =>
-        `ရိုက်ထည့်သော ပမာဏအစား ဘဏ်ပမာဏ (${bank}) ကို ထည့်ပေးမည်`,
+        `တင်သွင်းပမာဏအစား ဘဏ်ပမာဏ (${bank}) ကို ထည့်မည်`,
       overrideReasonLabel: "အကြောင်းရင်း (မဖြစ်မနေ)",
       overrideReasonPlaceholder:
-        "ဘဏ်ပမာဏက မှန်ကန်ရသည့် အကြောင်းရင်း၊ ဥပမာ ပြေစာတွင် ထိုပမာဏ ပြထားသည်",
+        "ဘဏ်ပမာဏ မှန်ကန်ရသည့်အကြောင်း၊ ဥပမာ ပြေစာတွင် ဖော်ပြထားသည်",
       approveBankAmount: "ဘဏ်ပမာဏဖြင့် အတည်ပြုမည်",
     },
   },
   bankTransactions: {
     title: "ဘဏ်ငွေလွှဲမှတ်တမ်းများ",
     description:
-      "ဖုန်းများမှ ရရှိသော ဘဏ်ငွေလွှဲမှတ်တမ်းများနှင့် ငွေသွင်း၊ ငွေထုတ်တောင်းဆိုချက်များကို တိုက်စစ်ထားသည့် အခြေအနေကို ကြည့်ပါ။",
-    loadError: "ဘဏ်ငွေလွှဲမှတ်တမ်းများကို ဖွင့်၍မရပါ။",
-    searchPlaceholder: "ငွေလွှဲ ID သို့မဟုတ် ပေးပို့သူအမည်ဖြင့် ရှာပါ…",
+      "ဖုန်းမှရသော ဘဏ်ငွေလွှဲမှတ်တမ်းများနှင့် ငွေသွင်း၊ ငွေထုတ် တိုက်စစ်ချက်များကို ကြည့်ပါ။",
+    loadError: "ဘဏ်ငွေလွှဲမှတ်တမ်းများ ဖွင့်၍မရပါ။",
+    searchPlaceholder: "ငွေလွှဲ ID သို့မဟုတ် ငွေလွှဲသူအမည်ဖြင့် ရှာပါ…",
     filters: {
       phone: "ဖုန်း",
       allPhones: "ဖုန်းအားလုံး",
@@ -7594,7 +7564,7 @@ const mm = {
     },
     detail: {
       title: "ဘဏ်ငွေလွှဲမှတ်တမ်း",
-      description: "ဘဏ်၏ အသိပေးချက်မှ ဖုန်းက ဖမ်းယူထားသော အချက်အလက်။",
+      description: "ဖုန်းက ဘဏ်အသိပေးချက်မှ ရယူထားသည့် အချက်အလက်။",
       transactionId: "မှတ်တမ်း ID",
       deviceSerial: "ဖုန်း စီရီရယ်နံပါတ်",
       detailStatus: "ဖုန်း ဖတ်ရှုမှု အခြေအနေ",
@@ -7603,7 +7573,7 @@ const mm = {
       matchedAt: "တိုက်စစ်၍ ကိုက်ညီသည့်အချိန်",
       noLink: "ငွေသွင်း သို့မဟုတ် ငွေထုတ်နှင့် မချိတ်ဆက်ရသေးပါ။",
       linkLost:
-        "တိုက်ဆိုင်ပြီးဟု မှတ်သားထားသော်လည်း ချိတ်ဆက်ထားသော မှတ်တမ်း မရှိတော့ပါ။",
+        "ကိုက်ညီသည်ဟု မှတ်သားထားသော်လည်း ချိတ်ထားသည့် မှတ်တမ်း မရှိတော့ပါ။",
       notFound: "ဤဘဏ်ငွေလွှဲမှတ်တမ်း မရှိပါ။",
     },
     actions: {
@@ -7613,30 +7583,30 @@ const mm = {
       viewDetails: "အသေးစိတ် ကြည့်မည်",
     },
     screenshotRestricted:
-      "ပြေစာပုံကို ကြည့်ရန် ဘဏ်အထောက်အထား ကြည့်ရှုခွင့် လိုအပ်ပါသည်။",
+      "ပြေစာပုံကြည့်ရန် ဘဏ်အထောက်အထား ကြည့်ခွင့်လိုသည်။",
     noScreenshot: "ပုံ မရှိပါ",
     totalCapped:
-      "မှတ်တမ်း ၁၀,၀၀၀ ကျော် ရှိပါသည်။ အရေအတွက် အတိအကျ ကြည့်ရန် စစ်ထုတ်ချက်များ ထပ်ရွေးပါ။",
+      "မှတ်တမ်း ၁၀,၀၀၀ ကျော်ရှိသည်။ အရေအတွက်အတိအကျအတွက် စစ်ထုတ်ချက် ထပ်ရွေးပါ။",
     lastSeen: (when: string) => `နောက်ဆုံး ဆက်သွယ်ချိန် ${when}`,
     neverSeen: "ဆက်သွယ်မှု မရှိသေးပါ",
     unclaimedHint:
-      "သိမ်းထားသည်မှာ ၄၈ နာရီကျော်ပြီး တောင်းဆိုချက်နှင့် မချိတ်ဆက်ရသေးပါ။ နောက်ကျပြီး ရောက်လာသည့် ငွေသွင်းတောင်းဆိုချက်နှင့် ချိတ်ဆက်နိုင်ပါသေးသည်။",
+      "သိမ်းထားသည်မှာ ၄၈ နာရီကျော်ပြီး တောင်းဆိုချက်နှင့် မချိတ်ရသေးပါ။ နောက်မှရောက်သည့် ငွေသွင်းတောင်းဆိုချက်နှင့် ချိတ်နိုင်သေးသည်။",
     ambiguousHint:
-      "ကိုက်ညီနိုင်သော တောင်းဆိုချက်များကို စစ်ဆေးပြီး ဖုန်းမှ ပြန်ပို့သည်အထိ ဤမှတ်တမ်းမှာ ပြန်စစ်ရန် ကျန်နေပါမည်။",
+      "ကိုက်ညီနိုင်သည့် တောင်းဆိုချက်များ စစ်ပြီး ဖုန်းမှ ပြန်ပို့သည်အထိ ပြန်စစ်ရန် ကျန်နေမည်။",
     empty:
-      "ဤစစ်ထုတ်မှုအတွက် ဘဏ်ငွေလွှဲမှတ်တမ်း မရှိပါ။ ဖုန်းက အသိပေးချက်ဖမ်းယူပြီး သိမ်းသည်နှင့် မှတ်တမ်းတိုင်း ဤနေရာတွင် ပေါ်လာမည်။",
-    linkedLoadError: "ချိတ်ဆက်ထားသော မှတ်တမ်းကို ဖွင့်၍မရပါ။",
+      "ဤစစ်ထုတ်ချက်နှင့် ကိုက်ညီသည့် ဘဏ်ငွေလွှဲ မရှိပါ။ ဖုန်းက အသိပေးချက်ရယူပြီး သိမ်းလျှင် ဤနေရာတွင် ပေါ်မည်။",
+    linkedLoadError: "ချိတ်ထားသည့် မှတ်တမ်း ဖွင့်၍မရပါ။",
   },
   paymentAccounts: {
     page: {
       title: "ငွေပေးချေမှုအကောင့်များ",
-      description: "အသုံးပြုသူများ ငွေသွင်းသည့်အကောင့်များကို စီမံခန့်ခွဲပါ။",
-      loadError: "ငွေပေးချေမှုအကောင့်များကို ဖွင့်၍မရပါ။",
+      description: "အသုံးပြုသူများ ငွေသွင်းသော အကောင့်များကို စီမံပါ။",
+      loadError: "ငွေပေးချေမှုအကောင့်များ ဖွင့်၍မရပါ။",
       manageMethods: "နည်းလမ်းများ စီမံမည်",
       addAccount: "အကောင့်ထည့်မည်",
-      emptyTitle: "ငွေပေးချေမှုအကောင့်များ မရှိသေးပါ",
+      emptyTitle: "ငွေပေးချေမှုအကောင့် မရှိသေးပါ",
       emptyDescription:
-        "အသုံးပြုသူများ ငွေသွင်းရန်နေရာရှိစေရန် ငွေပေးချေမှုအကောင့်တစ်ခု ထည့်ပါ။",
+        "အသုံးပြုသူများ ငွေသွင်းနိုင်ရန် အကောင့်ထည့်ပါ။",
       searchPlaceholder: "အကောင့်အမည်ဖြင့် ရှာမည်...",
     },
     toggleStatus: {
@@ -7728,7 +7698,7 @@ const mm = {
     page: {
       title: "ရာထူးနှင့်ခွင့်ပြုချက်များ",
       description:
-        "ရာထူးများ ဖန်တီးပြီး တစ်ခုချင်းစီ ဘာလုပ်နိုင်သည်ကို အတိအကျ ရွေးချယ်ပါ။",
+        "ရာထူးဖန်တီးပြီး ရာထူးအလိုက် ခွင့်ပြုချက် သတ်မှတ်ပါ။",
     },
     loadError: "ရာထူးဒေတာကို ဖွင့်၍မရပါ။",
     list: {
@@ -7739,7 +7709,7 @@ const mm = {
       permissionCount: (count: number) => `ခွင့်ပြုချက် ${count} ခု`,
       systemBadge: "စနစ်တွင်းပါ",
       protectedBadge: "ကာကွယ်ထားသည်",
-      emptyDescription: "အသေးစိတ်ဝင်ရောက်ခွင့် သတ်မှတ်ရန် ရာထူးတစ်ခု ဖန်တီးပါ။",
+      emptyDescription: "အသေးစိတ်ခွင့်ပြုချက် သတ်မှတ်ရန် ရာထူးဖန်တီးပါ။",
       noMatches: "ထိုရှာဖွေမှုနှင့် ကိုက်ညီသော ရာထူး မရှိပါ။",
     },
     detail: {
@@ -7754,7 +7724,7 @@ const mm = {
         "ဤသည်မှာ စနစ်တွင်းပါ ရာထူးဖြစ်သည်။ ဖျက်၍မရသလို ၎င်း၏ လုပ်ဆောင်ခွင့်များကို Super Admin သာ ပြင်ဆင်နိုင်သည်။",
     },
     matrix: {
-      searchPlaceholder: "မော်ဂျူးနှင့် လုပ်ဆောင်ချက်များ စစ်ထုတ်ပါ…",
+      searchPlaceholder: "မော်ဂျူးနှင့် လုပ်ဆောင်ချက် စစ်ထုတ်ပါ…",
       noMatches: "ထိုစစ်ထုတ်မှုနှင့် ကိုက်ညီသော ခွင့်ပြုချက် မရှိပါ။",
       enableAll: "အားလုံး ဖွင့်မည်",
       disableAll: "အားလုံး ပိတ်မည်",
@@ -7768,7 +7738,7 @@ const mm = {
         `မသိမ်းရသေးသော ပြောင်းလဲမှု ${count} ခု`,
       discard: "ပယ်ဖျက်မည်",
       save: "ခွင့်ပြုချက်များ သိမ်းမည်",
-      savedToast: "ခွင့်ပြုချက်များ ပြင်ဆင်ပြီးပါပြီ",
+      savedToast: "ခွင့်ပြုချက်များ ပြင်ပြီးပါပြီ",
       savedDescription: (name: string) =>
         `${name} တွင် သင်ရွေးချယ်ထားသော ခွင့်ပြုချက်များ ရရှိပါပြီ။`,
       saveFailed: "ထိုခွင့်ပြုချက်များကို သိမ်း၍မရပါ။",
@@ -7810,12 +7780,12 @@ const mm = {
     page: {
       title: "စာရင်းသွင်းအစီအစဉ်များ",
       description:
-        "စာရင်းသွင်းအစီအစဉ်များနှင့် တစ်ခုချင်းစီ၏ သက်တမ်းကို စီမံခန့်ခွဲပါ။",
-      loadError: "စာရင်းသွင်းအစီအစဉ်များကို ဖွင့်၍မရပါ။",
+        "စာရင်းသွင်းအစီအစဉ်နှင့် သက်တမ်းများကို စီမံပါ။",
+      loadError: "စာရင်းသွင်းအစီအစဉ်များ ဖွင့်၍မရပါ။",
       addPlan: "အစီအစဉ်ထည့်မည်",
-      emptyTitle: "စာရင်းသွင်းအစီအစဉ်များ မရှိသေးပါ",
+      emptyTitle: "စာရင်းသွင်းအစီအစဉ် မရှိသေးပါ",
       emptyDescription:
-        "အသုံးပြုသူများ premium အကြောင်းအရာကို စာရင်းသွင်းနိုင်ရန် အစီအစဉ်တစ်ခု ဖန်တီးပါ။",
+        "Premium အကြောင်းအရာအတွက် စာရင်းသွင်းနိုင်ရန် အစီအစဉ် ဖန်တီးပါ။",
     },
     columns: {
       name: "အမည်",
@@ -7852,7 +7822,7 @@ const mm = {
     page: {
       title: "ဆက်တင်များ",
       description:
-        "သင့်အကောင့်နှင့် MyanFlix ဆက်တင်များကို စီမံပါ။",
+        "အကောင့်နှင့် MyanFlix ဆက်တင်များ စီမံပါ။",
     },
     tabs: {
       profile: "ကိုယ်ရေးအချက်အလက်",
@@ -7868,7 +7838,7 @@ const mm = {
       fullNameLabel: "အမည်အပြည့်အစုံ",
       phoneLabel: "ဖုန်းနံပါတ်",
       saveChanges: "ပြောင်းလဲမှုများ သိမ်းမည်",
-      updatedToast: "ကိုယ်ရေးအချက်အလက် ပြင်ဆင်ပြီးပါပြီ",
+      updatedToast: "ကိုယ်ရေးအချက်အလက် ပြင်ပြီးပါပြီ",
       updatedDescription: "သင့်ပြောင်းလဲမှုများကို သိမ်းပြီးပါပြီ။",
     },
     notifications: {
@@ -7918,7 +7888,7 @@ const mm = {
       cardTitle: "တစ်ပြိုင်နက် အသုံးပြုသူအများဆုံး",
       cardDescription:
         "အများပြည်သူဆိုက်တွင် ပြသမည့် တစ်ပြိုင်နက် အသုံးပြုသူ အမြင့်ဆုံးကိန်းဂဏန်းကို ထိန်းချုပ်ပါ။",
-      loadError: "အမြင့်ဆုံးအသုံးပြုသူ ဆက်တင်များကို ဖွင့်၍မရပါ။",
+      loadError: "အမြင့်ဆုံးအသုံးပြုသူ ဆက်တင် ဖွင့်၍မရပါ။",
       actualPeakLabel: "အမှန်တကယ် အမြင့်ဆုံး (ခြေရာခံထားသည်)",
       sinceDate: (date: string) => `${date} မှစ၍`,
       notRecordedYet: "အမြင့်ဆုံးမှတ်တမ်း မရှိသေးပါ",
@@ -7938,9 +7908,9 @@ const mm = {
     list: {
       title: "ငွေပေးချေမှုအကောင့်များ",
       description:
-        "ငွေပေးချေမှုအကောင့်တစ်ခုစီ၏ လက်ကျန်ငွေနှင့် ငွေရွှေ့ပြောင်းမှုများကို ခြေရာခံပါ။",
-      loadError: "ငွေပေးချေမှုအကောင့် လက်ကျန်ငွေများကို ရယူ၍မရပါ။",
-      searchPlaceholder: "အကောင့်အမည်ဖြင့် ရှာဖွေပါ...",
+        "အကောင့်အလိုက် လက်ကျန်နှင့် ငွေဝင်ငွေထွက်ကို ခြေရာခံပါ။",
+      loadError: "ငွေပေးချေမှုအကောင့် လက်ကျန်များ ရယူ၍မရပါ။",
+      searchPlaceholder: "အကောင့်အမည်ဖြင့် ရှာပါ…",
       emptyTitle: "ငွေပေးချေမှုအကောင့် မရှိသေးပါ",
       emptyDescription:
         "လက်ကျန်ငွေကို ခြေရာခံရန် ငွေပေးချေမှုနည်းလမ်းများအောက်တွင် အကောင့်တစ်ခု ထည့်ပါ။",
@@ -8124,7 +8094,7 @@ const mm = {
   },
   tracking: {
     common: {
-      loadError: "စောင့်ကြည့်မှုအချက်အလက်ကို ဖွင့်၍မရပါ။",
+      loadError: "စောင့်ကြည့်မှုအချက်အလက် ဖွင့်၍မရပါ။",
       refresh: "ပြန်စစ်မည်",
       refreshing: "ပြန်စစ်နေသည်…",
       lastUpdated: (time: string) => `${time} တွင် အသစ်ပြင်ဆင်ပြီး`,
@@ -8182,7 +8152,7 @@ const mm = {
         date: "ရက်စွဲ",
       },
       filters: {
-        searchPlaceholder: "မှတ်ချက်စာသား၊ အမည် သို့မဟုတ် ဖုန်းဖြင့် ရှာမည်…",
+        searchPlaceholder: "မှတ်ချက်၊ အမည် သို့မဟုတ် ဖုန်းနံပါတ်ဖြင့် ရှာပါ…",
         statusLabel: "အခြေအနေ",
         statusAll: "မှတ်ချက်အားလုံး",
       },
@@ -8201,7 +8171,7 @@ const mm = {
       empty: {
         title: "မှတ်ချက် မရှိသေးပါ",
         description:
-          "ဝဘ်ဆိုက် သို့မဟုတ် အက်ပ်တွင် ရေးသားသော မှတ်ချက်များကို ဤနေရာတွင် ဖော်ပြပါမည်။",
+          "ဝဘ်ဆိုက်နှင့် အက်ပ်မှ မှတ်ချက်များ ဤနေရာတွင် ပေါ်မည်။",
       },
       details: {
         title: "မှတ်ချက်",
@@ -8220,7 +8190,7 @@ const mm = {
       hideDialog: {
         title: "ဤမှတ်ချက်ကို ဖုံးကွယ်မလား။",
         description:
-          "မှတ်တမ်းတွင် ဆက်လက်ရှိနေမည်ဖြစ်ပြီး အချိန်မရွေး ပြန်ဖော်နိုင်သည်။ သို့သော် ဝဘ်ဆိုက်နှင့် အက်ပ်တွင် မည်သူမျှ မမြင်ရတော့ပါ။",
+          "ဝဘ်ဆိုက်နှင့် အက်ပ်တွင် မမြင်ရတော့ပါ။ မှတ်တမ်းတွင် သိမ်းထားပြီး အချိန်မရွေး ပြန်ဖော်နိုင်သည်။",
         confirm: "ဖုံးကွယ်မည်",
       },
       restoreDialog: {
@@ -8231,7 +8201,7 @@ const mm = {
       deleteDialog: {
         title: "ဤမှတ်ချက်ကို ဖျက်မလား။",
         description:
-          "ဤလုပ်ဆောင်ချက်ကို ပြန်ဖျက်၍မရပါ — မှတ်ချက်နှင့် ၎င်း၏ပြန်ကြားချက်များ အပြီးအပိုင် ပျောက်သွားပါမည်။ ပြန်လိုအပ်နိုင်ပါက ဖုံးကွယ်ခြင်းကို ရွေးပါ။",
+          "မှတ်ချက်နှင့် ၎င်း၏ပြန်ကြားချက်များကို အပြီးအပိုင် ဖျက်ပါမည်။",
         confirm: "ဖျက်မည်",
       },
       toast: {
@@ -8582,9 +8552,9 @@ const mm = {
   homePromos: {
     title: "ပင်မစာမျက်နှာ ပရိုမိုးရှင်းများ",
     description:
-      "အက်ပ်၏ ပင်မစာမျက်နှာတွင် ပြမည့် အပေါ်ဆုံး ဆလိုက်များ၊ အထူးဘန်နာ၊ မကြာမီလာမည့် ကတ်များနှင့် လင့်ခ်များကို စီမံပါ။",
+      "အက်ပ်ပင်မစာမျက်နှာရှိ ထိပ်ဆုံးဆလိုက်များ၊ အထူးဘန်နာ၊ မကြာမီလာမည့် ကတ်များနှင့် လင့်ခ်များ စီမံပါ။",
     newPromo: "ပရိုမိုးရှင်း အသစ်",
-    loadError: "ပင်မစာမျက်နှာ ပရိုမိုးရှင်းများကို ဖွင့်၍ မရပါ။",
+    loadError: "ပင်မစာမျက်နှာ ပရိုမိုးရှင်းများ ဖွင့်၍မရပါ။",
     readOnly: "သင် ကြည့်ရှုနိုင်သော်လည်း ပြင်ဆင်ခွင့် မရှိပါ။",
     kinds: {
       HERO: "ထိပ်ဆုံး ဆလိုက်များ",
@@ -8803,11 +8773,11 @@ const mm = {
   ads: {
     thumbnailAlt: (title: string) => `${title} — ထောင့်ပုံ`,
     serverErrors: {
-      AD_NOT_FOUND: "ဤကြော်ငြာ မရှိတော့ပါ။ စာရင်းကို ပြန်လည် ဖွင့်ထားပါသည်။",
+      AD_NOT_FOUND: "ဤကြော်ငြာ မရှိတော့ပါ။ စာရင်း ပြန်ဖွင့်ထားပါသည်။",
       AD_TARGET_MOVIE_NOT_FOUND: "ရွေးထားသော ရုပ်ရှင်တစ်ကား မရှိတော့ပါ။",
       AD_VIDEO_MISSING:
-        "တင်ထားသော ဗီဒီယိုကို ဆာဗာတွင် ရှာမတွေ့ပါ။ ကျေးဇူးပြု၍ ထပ်မံ တင်ပါ။",
-      AD_VIDEO_NOT_MP4: "ဤဖိုင်သည် MP4 ဗီဒီယို မဟုတ်ပါ။",
+        "တင်ထားသည့်ဗီဒီယို ဆာဗာတွင် မတွေ့ပါ။ ပြန်တင်ပါ။",
+      AD_VIDEO_NOT_MP4: "ဤဖိုင်က MP4 ဗီဒီယို မဟုတ်ပါ။",
       AD_VIDEO_TOO_LARGE: "ဗီဒီယိုသည် 200 MB ထက် ကြီးပါသည်။",
       AD_VIDEO_TOO_LONG: "ဗီဒီယို ကြာချိန်သည် 1 စက္ကန့်မှ 10 မိနစ် အတွင်း မရှိပါ။",
       AD_VIDEO_UNREADABLE:
@@ -8839,9 +8809,9 @@ const mm = {
     dreams: {
       title: "ထီ အိပ်မက်နံပါတ်များ",
       description:
-        "ထီအက်ပ်တွင် ပြသသော အိပ်မက်စာအုပ် နှစ်အုပ် — ဂဏန်းတိုင်းအတွက် အမည်နှင့် ပုံ။ အမည် မရှိသော ဂဏန်းကို ဝယ်ယူသူများ မမြင်ရပါ။",
+        "ထီအက်ပ်ရှိ အိပ်မက်စာအုပ်နှစ်အုပ်။ ဂဏန်းအလိုက် အမည်နှင့်ပုံ ပါသည်။ အမည်မရှိလျှင် ဝယ်သူ မမြင်ရပါ။",
       readOnly: "သင် ကြည့်ရှုနိုင်သော်လည်း ပြင်ဆင်ခွင့် မရှိပါ။",
-      loadError: "အိပ်မက်နံပါတ်များကို ဖွင့်လို့ မရပါ။",
+      loadError: "အိပ်မက်ဂဏန်းများ ဖွင့်၍မရပါ။",
       books: {
         "1000": "Dream 1000",
         "100": "Dream 100",
@@ -8850,7 +8820,7 @@ const mm = {
         "1000": "000 မှ 999 အထိ ဂဏန်းသုံးလုံး တိုင်းအတွက် အိပ်မက် တစ်ခုစီ။",
         "100": "00 မှ 99 အထိ ဂဏန်းနှစ်လုံး တိုင်းအတွက် အိပ်မက် တစ်ခုစီ။",
       },
-      searchPlaceholder: "အမည် သို့မဟုတ် ဂဏန်းဖြင့် ရှာမည်…",
+      searchPlaceholder: "အမည် သို့မဟုတ် ဂဏန်းဖြင့် ရှာပါ…",
       filters: {
         all: "အားလုံး",
         missing_name: "အမည် မရှိ",
@@ -8865,7 +8835,7 @@ const mm = {
       },
       emptyTitle: "အိပ်မက်နံပါတ် မရှိသေးပါ",
       emptyDescription:
-        "အိပ်မက်စာအုပ်များကို ထီဇယားများနှင့်အတူ ဖန်တီးပါသည်။ Backend ကို စီစဉ်ပြီးပါက ဂဏန်းတိုင်း ဤနေရာတွင် ပေါ်လာပါမည်။",
+        "ထီဇယားနှင့်အတူ အိပ်မက်စာအုပ်များ ဖန်တီးသည်။ Backend စီစဉ်ပြီးလျှင် ဂဏန်းအားလုံး ပေါ်မည်။",
       columns: {
         number: "ဂဏန်း",
         picture: "ပုံ",
@@ -8975,9 +8945,9 @@ const mm = {
     settings: {
       title: "ထီ ဆက်တင်များ",
       description:
-        "ထီလက်မှတ် တစ်စောင်၏ ဈေးနှုန်း၊ ဝယ်သူတစ်ဦး ဂဏန်းတစ်လုံးလျှင် ကိုင်ဆောင်နိုင်သော လက်မှတ်အရေအတွက်၊ ဆုငွေအတွက် ငွေလဲနှုန်းနှင့် ထိုင်းထီ မဖွင့်မီ အရောင်းပိတ်ချိန်။",
+        "ထီလက်မှတ်ဈေး၊ ဝယ်သူတစ်ဦးအတွက် တစ်ဂဏန်းလျှင် လက်မှတ်ကန့်သတ်ချက်၊ ဆုငွေ ငွေလဲနှုန်းနှင့် ထိုင်းထီမဖွင့်မီ အရောင်းပိတ်ချိန်။",
       readOnly: "သင် ကြည့်ရှုနိုင်သော်လည်း ပြင်ဆင်ခွင့် မရှိပါ။",
-      loadError: "ထီ ဆက်တင်များကို ဖွင့်၍ မရပါ။",
+      loadError: "ထီဆက်တင်များ ဖွင့်၍မရပါ။",
       ticketsTitle: "ထီလက်မှတ်များ",
       ticketPriceLabel: "ထီလက်မှတ် ဈေးနှုန်း (Ks)",
       maxPerNumberLabel: "ဂဏန်းတစ်လုံးလျှင် လက်မှတ်အရေအတွက်",
@@ -9067,9 +9037,9 @@ const mm = {
     draws: {
       title: "ထီဖွင့်ပွဲများ",
       description:
-        "ထိုင်းထီ ဖွင့်ရက် တစ်ရက်လျှင် ထီဖွင့်ပွဲ တစ်ခု။ အရောင်းဖွင့်ပါ၊ လက်မှတ်များ ရောင်းရသည်ကို ကြည့်ပါ၊ ထီမဖွင့်မီ အရောင်းပိတ်ပါ။",
+        "ထိုင်းထီဖွင့်ရက်တစ်ရက်လျှင် ပွဲတစ်ခု။ အရောင်းဖွင့်ပြီး လက်မှတ်ရောင်းရမှုကို ကြည့်ပါ။ ထီမဖွင့်မီ အရောင်းပိတ်ပါ။",
       readOnly: "သင် ကြည့်ရှုနိုင်သော်လည်း ပြင်ဆင်ခွင့် မရှိပါ။",
-      loadError: "ထီဖွင့်ပွဲများကို ဖွင့်၍ မရပါ။",
+      loadError: "ထီဖွင့်ပွဲများ ဖွင့်၍မရပါ။",
       emptyTitle: "ထီဖွင့်ပွဲ မရှိသေးပါ",
       emptyDescription: "လက်မှတ် စတင်ရောင်းရန် ပထမဆုံး ထီဖွင့်ပွဲကို ဖန်တီးပါ။",
       noMatches: "ဤအခြေအနေရှိ ထီဖွင့်ပွဲ မရှိပါ။",
@@ -9411,7 +9381,7 @@ const mm = {
     claims: {
       title: "ဆုငွေ တောင်းခံမှုများ",
       description:
-        "ပေါက်သူများက အက်ပ်မှ ဆုငွေကို တောင်းခံသည်။ တောင်းခံမှုတိုင်းကို ဤနေရာတွင် သင် အတည်ပြု သို့မဟုတ် ငြင်းပယ်သည်။ ထီဖွင့်ပွဲတစ်ခုတွင် ဝယ်သူတစ်ဦးလျှင် တစ်ကြောင်း။ တစ်ပြိုင်နက် အားလုံးပေးခြင်း မရှိပါ — ငွေပေးချေမှုတိုင်းသည် အတည်ပြုပြီး တောင်းခံမှု တစ်ခု ဖြစ်သည်။",
+        "ပေါက်သူများ အက်ပ်မှ ဆုငွေတောင်းခံသည်။ ပွဲတစ်ခုလျှင် ဝယ်သူတစ်ဦးအတွက် တောင်းခံချက်တစ်ခုစီ ရှိသည်။ ဤနေရာတွင် တစ်ခုစီ အတည်ပြု သို့မဟုတ် ငြင်းပယ်ပါ။ အတည်ပြုချက်တစ်ခုစီသာ ပေးချေနိုင်သည်။",
       timezone: "မြန်မာစံတော်ချိန် (MMT, UTC+6:30)",
       updated: (when: string) => `${when} MMT တွင် အသစ်ပြင်ဆင်ပြီး`,
       readOnly:
@@ -9466,7 +9436,7 @@ const mm = {
         drawsLoadError:
           "ထီဖွင့်ပွဲ စာရင်းကို ဖွင့်၍ မရပါ၊ စာရင်းတွင် ထီဖွင့်ပွဲ အားလုံးကို ဆက်ပြသည်။",
       },
-      loadError: "တောင်းခံမှုများကို ဖွင့်၍ မရပါ။",
+      loadError: "ဆုငွေတောင်းခံမှုများ ဖွင့်၍မရပါ။",
       columns: {
         requestedAt: "တောင်းခံချိန် (MMT)",
         customer: "ဝယ်သူ",
@@ -9550,7 +9520,7 @@ const mm = {
           newAccountTitle: "အကောင့်အသစ်၊ ပထမဆုံး တောင်းခံမှု",
           newAccountRepeatTitle: "အကောင့်အသစ်",
           newAccountText: (since: string, wallet: string) =>
-            `${since} တွင် အသင်းဝင်ခဲ့သည်၊ ပိုက်ဆံအိတ် ${wallet}။ မပေးမီ စစ်ဆေးသင့်သည်။ ငွေကြေးဌာနက အရင် စစ်ဆေးသင့်လျှင် "လက်မှတ် စစ်ဆေးဆဲ" ဖြင့် ငြင်းပယ်ပါ။`,
+            `${since} တွင် အသင်းဝင်ခဲ့သည် · ပိုက်ဆံအိတ် လက်ကျန် ${wallet}`,
           payTitle: "အတည်ပြု၍ ပေးလျှင် ပိုက်ဆံအိတ်ထဲသို့ ချက်ချင်း ထည့်ပေးသည်",
           payText: (ks: string, name: string) =>
             `${ks} ကို ${name} ၏ MyanFlix ပိုက်ဆံအိတ်ထဲသို့ LOTTERY_PRIZE စာရင်းမှတ်တမ်း တစ်ကြောင်းအဖြစ် ထည့်ပေးမည်၊ လုပ်ဆောင်မှုမှတ်တမ်း တစ်ကြောင်းက သင့်အမည်ကို မှတ်တမ်းတင်မည်။ ပြန်ပြင်၍ မရပါ။`,
@@ -9621,7 +9591,7 @@ const mm = {
     analytics: {
       title: "ထီ စာရင်းဇယား",
       description:
-        "လက်မှတ်၊ ဝယ်ယူမှု၊ ဝယ်သူနှင့် လူများ ကစားသည့်အချိန် — ငွေပေးချေပြီး ဝယ်ယူမှုများမှ မြန်မာစံတော်ချိန်ဖြင့် တွက်ချက်ထားသည်။",
+        "ငွေချေပြီး ဝယ်ယူမှုများမှ လက်မှတ်၊ ဝယ်ယူမှု၊ ဝယ်သူနှင့် ကစားချိန် စာရင်းအင်းများ (မြန်မာစံတော်ချိန်)။",
       reportingTime: "အစီရင်ခံချိန်: မြန်မာစံတော်ချိန် (MMT, UTC+6:30)",
       updated: (when: string) => `${when} MMT တွင် အသစ်ပြင်ဆင်ပြီး`,
       reportsButton: "အစီရင်ခံစာများ",
@@ -10091,7 +10061,7 @@ const mm = {
   levels: {
     title: "အသင်းဝင်အဆင့်များ",
     description:
-      "ငွေသွင်းစုစုပေါင်းအပေါ် အခြေခံသည့် အဆင့်များ — သတ်မှတ်ပမာဏ၊ တံဆိပ်နှင့် အစီအစဉ်။",
+      "စုစုပေါင်းငွေသွင်းအလိုက် အဆင့်များ၏ ပမာဏ၊ တံဆိပ်နှင့် အစီအစဉ်။",
     add: "အဆင့်ထည့်မည်",
     addTitle: "အဆင့်အသစ်ထည့်ရန်",
     editTitle: "အဆင့်ပြင်ဆင်ရန်",
@@ -10114,10 +10084,10 @@ const mm = {
     saveFailedToast: "အဆင့်ကို သိမ်း၍မရပါ",
     deleteFailedToast: "အဆင့်ကို ဖျက်၍မရပါ",
     reorderFailedToast: "အစီအစဉ် ပြောင်း၍မရပါ",
-    loadError: "အသင်းဝင်အဆင့်များကို ဖွင့်၍မရပါ။",
+    loadError: "အသင်းဝင်အဆင့်များ ဖွင့်၍မရပါ။",
     emptyTitle: "အဆင့်များ မရှိသေးပါ",
     emptyDescription:
-      "ငွေသွင်းစုစုပေါင်းအလိုက် အသုံးပြုသူများကို အဆင့်သတ်မှတ်ရန် ပထမဆုံးအဆင့်ကို ဖန်တီးပါ။",
+      "စုစုပေါင်းငွေသွင်းအလိုက် အဆင့်သတ်မှတ်ရန် ပထမဆုံးအဆင့် ဖန်တီးပါ။",
     deleteTitle: "အဆင့်ဖျက်ရန်",
     deleteDescription: (name: string) =>
       `"${name}" ကို ဖျက်မလား။ ဤအဆင့်ရှိ အသုံးပြုသူများသည် ကိုက်ညီသည့် နောက်အဆင့်သို့ အလိုအလျောက် ပြောင်းသွားပါမည်။`,
@@ -10359,9 +10329,9 @@ const mm = {
     empty: {
       title: "မှတ်တမ်းများ မရှိသေးပါ",
       description:
-        "ဝန်ထမ်းလုပ်ဆောင်မှုများ ဖြစ်ပေါ်သည်နှင့် ဤနေရာတွင် ပေါ်လာပါမည်။",
+        "ဝန်ထမ်းလုပ်ဆောင်မှုများ ဤနေရာတွင် ပေါ်မည်။",
     },
-    loadError: "လုပ်ဆောင်မှုမှတ်တမ်းကို ဖွင့်၍မရပါ။",
+    loadError: "လုပ်ဆောင်မှုမှတ်တမ်း ဖွင့်၍မရပါ။",
     details: {
       title: "မှတ်တမ်း အသေးစိတ်",
       who: "မည်သူ",
@@ -10417,10 +10387,10 @@ const mm = {
     },
     notes: {
       finding: "စက္ကန့်အနည်းငယ် ကြာပါမည်။",
-      needsPick: "ဤအမည်ဖြင့် ရုပ်ရှင် တစ်ကားထက်ပို၍ ရှိပါသည်။",
-      notFound: "အခြားစကားလုံးများဖြင့် ရှာပါ၊ သို့မဟုတ် အသေးစိတ်ကို ကိုယ်တိုင် ရိုက်ထည့်ပါ။",
-      unreachable: "ဆာဗာမှ TMDB သို့ ချိတ်ဆက်၍မရပါ။ ခဏအကြာတွင် ထပ်ကြိုးစားပါ။",
-      busy: "TMDB သို့ တောင်းဆိုမှု များနေပါသည်။ ခဏအကြာတွင် ထပ်ကြိုးစားပါ။",
+      needsPick: "ဤအမည်ဖြင့် ရုပ်ရှင်တစ်ကားထက်ပို ရှိပါသည်။",
+      notFound: "အခြားစကားလုံးဖြင့် ရှာပါ၊ သို့မဟုတ် အသေးစိတ် ကိုယ်တိုင်ဖြည့်ပါ။",
+      unreachable: "ဆာဗာမှ TMDB ချိတ်ဆက်၍မရပါ။ ခဏနေမှ ထပ်ကြိုးစားပါ။",
+      busy: "TMDB တောင်းဆိုမှုများနေပါသည်။ ခဏနေမှ ထပ်ကြိုးစားပါ။",
       keyRejected: "TMDB က ကီးကို လက်မခံပါ။ ဆက်တင်များ › ချိတ်ဆက်မှုများ တွင် ကြည့်ပါ။",
       interrupted: "ရှာနေစဉ် ဆာဗာ ပြန်စသွားပါသည်။ ထပ်ကြိုးစားပါ။",
       failed: "အသေးစိတ် ရယူရာတွင် တစ်ခုခု မှားယွင်းသွားပါသည်။ ထပ်ကြိုးစားပါ။",
@@ -10612,10 +10582,10 @@ const mm = {
     },
   },
   tmdbPages: {
-    notConnected: "TMDB နှင့် ချိတ်ဆက်မထားသဖြင့် အသေးစိတ်ကို ကိုယ်တိုင် ရိုက်ထည့်ရပါမည်။",
+    notConnected: "TMDB မချိတ်ထားပါ။ အသေးစိတ် ကိုယ်တိုင်ဖြည့်ပါ။",
     readyToPublish: {
       detailsColumn: "အသေးစိတ်",
-      publishNeverBlocked: "ထုတ်ပြန်ခြင်းကို ဘယ်တော့မှ မတားပါ။ တစ်ခုခု လိုအပ်နေသေးပါက မထုတ်ပြန်မီ သင့်ကို အရင်မေးပါမည်။",
+      publishNeverBlocked: "ထုတ်ပြန်မှုကို မတားပါ။ လိုအပ်ချက်ရှိလျှင် မထုတ်ပြန်မီ မေးပါမည်။",
       lookupStartedToast: "အသေးစိတ် ရှာနေသည်…",
       lookupStartedDescription: (title: string) => `"${title}" ကို TMDB တွင် ရှာနေပါသည်။`,
       lookupFailedToast: "အသေးစိတ် ရှာဖွေမှုကို စ၍မရပါ",

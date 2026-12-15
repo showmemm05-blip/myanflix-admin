@@ -236,6 +236,12 @@ export const navItems: NavItem[] = [
         permission: "LOTTERY.VIEW",
       },
       {
+        labelKey: "luckyDraw",
+        href: "/lottery/lucky-draws",
+        icon: Ticket,
+        permission: "LOTTERY.VIEW",
+      },
+      {
         // Readable with VIEW (the page shows the values); only Save needs
         // LOTTERY.SETTINGS_MANAGE — unlike Finance → Limits, which is a
         // pure editor.

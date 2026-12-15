@@ -1,15 +1,12 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
-import { useLanguage } from "@/lib/context/language-context";
 import { cn } from "@/lib/utils";
 
 export interface OptionCard<V extends string> {
   value: V;
   title: string;
   description?: ReactNode;
-  /** Adds "· Recommended" after the title — the choice most ads want. */
-  recommended?: boolean;
   /** A picture above the title (the type step's big cards). */
   icon?: ReactNode;
 }
@@ -43,7 +40,6 @@ export function OptionCards<V extends string>({
   invalid = false,
   className,
 }: OptionCardsProps<V>) {
-  const { t } = useLanguage();
   const name = useId();
   return (
     <div
@@ -73,12 +69,7 @@ export function OptionCards<V extends string>({
             className="sr-only"
           />
           {option.icon}
-          <span className="text-sm font-semibold">
-            {option.title}
-            {option.recommended && (
-              <span className="text-xs font-medium text-primary"> · {t.adsUi.shared.recommended}</span>
-            )}
-          </span>
+          <span className="text-sm font-semibold">{option.title}</span>
           {option.description && (
             <span className="text-[13px] leading-relaxed text-muted-foreground">{option.description}</span>
           )}

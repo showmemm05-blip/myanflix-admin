@@ -15,8 +15,9 @@ import {
 } from "@/components/ui/dialog";
 import { BankMatchBadge } from "@/components/shared/BankMatchBadge";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { PaymentStatusBadge } from "@/components/shared/PaymentStatusBadge";
 import { formatKyat } from "@/lib/currency";
-import { REVIEW_STATUS_TONE, RISK_TONE, USER_STATUS_TONE } from "@/lib/status-tones";
+import { RISK_TONE, USER_STATUS_TONE } from "@/lib/status-tones";
 import { userStatusLabel } from "@/lib/account-status";
 import { formatLocalPhone } from "@/lib/phone";
 import { userLabel, userLabelOr } from "@/lib/user-label";
@@ -235,7 +236,7 @@ export function TransactionDetailsDialog({
               <Field
                 label={d.depositStatus}
                 value={
-                  <StatusBadge label={deposit.status} tone={REVIEW_STATUS_TONE[deposit.status]} />
+                  <PaymentStatusBadge status={deposit.status} />
                 }
               />
               <Field label={d.rejectionReason} value={deposit.rejectionReason} full />
@@ -292,12 +293,7 @@ export function TransactionDetailsDialog({
               <Field label={d.payeeAccountNumber} value={withdrawal.accountNumber} mono />
               <Field
                 label={d.withdrawalStatus}
-                value={
-                  <StatusBadge
-                    label={withdrawal.status}
-                    tone={REVIEW_STATUS_TONE[withdrawal.status]}
-                  />
-                }
+                value={<PaymentStatusBadge status={withdrawal.status} />}
               />
               <Field label={d.rejectionReason} value={withdrawal.rejectionReason} full />
               <Field label={d.approvedBy} value={withdrawal.approvedBy && userLabel(withdrawal.approvedBy)} />

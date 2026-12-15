@@ -6,15 +6,15 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { ArrowDownLeft, ArrowUpRight, Receipt } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable } from "@/components/tables/DataTable";
-import { StatusBadge, type StatusTone } from "@/components/shared/StatusBadge";
+import { PaymentStatusBadge } from "@/components/shared/PaymentStatusBadge";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { formatSignedKyat } from "@/lib/currency";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/context/language-context";
 import type { TranslationShape } from "@/lib/i18n/translations";
-import type { Transaction, TransactionStatus, TransactionType } from "@/types/transaction";
-import type { Deposit, DepositStatus } from "@/types/deposit";
-import type { Withdrawal, WithdrawalStatus } from "@/types/withdrawal";
+import type { Transaction, TransactionType } from "@/types/transaction";
+import type { Deposit } from "@/types/deposit";
+import type { Withdrawal } from "@/types/withdrawal";
 
 /**
  * The unified payment history for ONE user profile: every deposit, every
@@ -141,24 +141,6 @@ export function mergePaymentHistory(
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
   );
 }
-
-const DEPOSIT_TONE: Record<DepositStatus, StatusTone> = {
-  PENDING: "warning",
-  APPROVED: "success",
-  REJECTED: "danger",
-};
-
-const WITHDRAWAL_TONE: Record<WithdrawalStatus, StatusTone> = {
-  PENDING: "warning",
-  APPROVED: "success",
-  REJECTED: "danger",
-};
-
-const TRANSACTION_TONE: Record<TransactionStatus, StatusTone> = {
-  COMPLETED: "success",
-  PENDING: "warning",
-  FAILED: "danger",
-};
 
 /** "KBZPay · K1 · 097••••8999" — one of OUR payment accounts, masked. */
 function ourAccountLabel(
@@ -319,20 +301,11 @@ function DetailsCell({ row, t }: { row: PaymentHistoryRow; t: TranslationShape }
 function StatusCell({ row }: { row: PaymentHistoryRow }) {
   switch (row.kind) {
     case "deposit":
-      // Each source keeps its own status vocabulary — the enum strings the
-      // deposits/withdrawals/finance tables already print, untranslated.
-      return <StatusBadge label={row.deposit.status} tone={DEPOSIT_TONE[row.deposit.status]} />;
+      return <PaymentStatusBadge status={row.deposit.status} />;
     case "withdrawal":
-      return (
-        <StatusBadge label={row.withdrawal.status} tone={WITHDRAWAL_TONE[row.withdrawal.status]} />
-      );
+      return <PaymentStatusBadge status={row.withdrawal.status} />;
     default:
-      return (
-        <StatusBadge
-          label={row.transaction.status}
-          tone={TRANSACTION_TONE[row.transaction.status]}
-        />
-      );
+      return <PaymentStatusBadge status={row.transaction.status} />;
   }
 }
 

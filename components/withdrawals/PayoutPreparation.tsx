@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,6 +10,44 @@ import { withdrawalService, type PayoutPreparation as Preparation } from "@/serv
 import type { PaymentAccount } from "@/types/payment-account";
 
 export const KBZPAY_ACCOUNT = /^(?:kbz\s*pay|k\s*pay)$/i;
+
+function BankPayoutReview({ disabled, onConfirm, onMatch }: {
+  disabled: boolean;
+  onConfirm: (reference: string) => void;
+  onMatch: (txCode: string) => void;
+}) {
+  const { t } = useLanguage();
+  const copy = t.withdrawals.payoutPreparation;
+  const inputId = useId();
+  const [reference, setReference] = useState("");
+  const [confirmed, setConfirmed] = useState(false);
+  const [txCode, setTxCode] = useState("");
+  return (
+    <div className="space-y-2">
+      <p className="text-xs text-muted-foreground">{copy.reviewInstructions}</p>
+      <Label htmlFor={inputId + "-txn"}>{copy.transactionId}</Label>
+      <Input id={inputId + "-txn"} value={txCode} maxLength={64} disabled={disabled} autoComplete="off"
+        onChange={event => setTxCode(event.target.value)} />
+      <Button size="sm" variant="outline" disabled={disabled || !/^(?=.*\d)[a-zA-Z0-9]{6,64}$/.test(txCode.trim())}
+        onClick={() => onMatch(txCode.trim())}>{copy.matchReceipt}</Button>
+      <details className="rounded-md border border-border p-2">
+        <summary className="cursor-pointer text-sm font-medium">{copy.recordFailure}</summary>
+        <div className="mt-2 space-y-2">
+          <Label htmlFor={inputId}>{copy.failureReference}</Label>
+          <Input id={inputId} value={reference} maxLength={120} disabled={disabled}
+            onChange={event => setReference(event.target.value)} />
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" className="mt-1" checked={confirmed} disabled={disabled}
+              onChange={event => setConfirmed(event.target.checked)} />
+            {copy.finalFailureConfirmed}
+          </label>
+          <Button size="sm" variant="outline" disabled={disabled || !confirmed || reference.trim().length < 6}
+            onClick={() => onConfirm(reference.trim())}>{copy.recordFailure}</Button>
+        </div>
+      </details>
+    </div>
+  );
+}
 
 export function PayoutPreparation({ withdrawalId, accounts, canViewReceipt, pending }: {
   withdrawalId: string;
@@ -28,26 +66,27 @@ export function PayoutPreparation({ withdrawalId, accounts, canViewReceipt, pend
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [showReceipt, setShowReceipt] = useState(false);
+  const mutationVersion = useRef(0);
   const selectable = accounts.filter(account => account.isActive && KBZPAY_ACCOUNT.test(account.type));
   const accountId = selectedAccount ?? preparation?.paymentAccountId ?? "";
   const blocked = preparation?.state === "BLOCKED";
-  const canPrepareAgain = Boolean(preparation?.canPrepareAgain);
   const notes = editedNotes ?? (preparation?.notes || "Payment");
-  const editable = pending && loaded && !statusUnavailable && (!preparation || blocked || canPrepareAgain);
+  const editable = pending && loaded && !statusUnavailable && (!preparation || blocked);
 
   useEffect(() => {
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
     const refresh = async () => {
+      const version = mutationVersion.current;
       try {
         const result = await withdrawalService.getPayoutPreparation(withdrawalId);
-        if (active) {
+        if (active && version === mutationVersion.current) {
           setLoaded(true);
           setStatusUnavailable(false);
           setPreparation(result.preparation);
         }
       } catch {
-        if (active) setStatusUnavailable(true);
+        if (active && version === mutationVersion.current) setStatusUnavailable(true);
       } finally {
         if (active) timer = setTimeout(refresh, 4000);
       }
@@ -56,15 +95,18 @@ export function PayoutPreparation({ withdrawalId, accounts, canViewReceipt, pend
     return () => { active = false; clearTimeout(timer); };
   }, [withdrawalId]);
 
-  const prepare = async () => {
+  const updatePreparation = async (action: () => Promise<{ preparation: Preparation }>) => {
+    mutationVersion.current++;
     setSaving(true);
     setMessage("");
     try {
-      const { preparation } = await withdrawalService.queuePayoutPreparation(withdrawalId, accountId, notes.trim() || "Payment", canPrepareAgain);
+      const { preparation } = await action();
       setPreparation(preparation);
+      setStatusUnavailable(false);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : copy.unavailable);
     } finally {
+      mutationVersion.current++;
       setSaving(false);
     }
   };
@@ -80,8 +122,8 @@ export function PayoutPreparation({ withdrawalId, accounts, canViewReceipt, pend
           {preparation?.receiptTxCode && <span className="ml-2 font-mono">{preparation.receiptTxCode}</span>}
         </p>
         {preparation?.reason && <p role="alert" className="mt-1 font-medium">{preparation.reason}</p>}
+        {preparation?.recoveryTxCode && <p role="status">{copy.waitingForReceipt(preparation.recoveryTxCode)}</p>}
         {statusUnavailable && <p role="alert">{copy.statusUnavailable}</p>}
-        {pending && canPrepareAgain && <p>{copy.expired}</p>}
       </div>
       {editable && (
         <div className="space-y-2">
@@ -93,12 +135,20 @@ export function PayoutPreparation({ withdrawalId, accounts, canViewReceipt, pend
           </select>
           <Label htmlFor={`${formId}-notes`}>{copy.notes}</Label>
           <Input id={`${formId}-notes`} maxLength={80} value={notes} onChange={event => setNotes(event.target.value)} disabled={saving} />
-          <Button size="sm" onClick={() => void prepare()}
+          <Button size="sm" onClick={() => void updatePreparation(() =>
+            withdrawalService.queuePayoutPreparation(withdrawalId, accountId, notes.trim() || "Payment"))}
             disabled={!selectable.some(account => account.id === accountId) || saving || !/^[A-Za-z0-9 .,\-_]*$/.test(notes)}>
-            {saving ? t.common.saving : canPrepareAgain ? copy.prepareAgain : blocked ? copy.retry : copy.queue}
+            {saving ? t.common.saving : blocked ? copy.retry : copy.queue}
           </Button>
           {!/^[A-Za-z0-9 .,\-_]*$/.test(notes) && <p className="text-xs text-warning">{copy.noteFormat}</p>}
         </div>
+      )}
+      {pending && preparation?.state === "NEEDS_REVIEW" && preparation.attemptId && (
+        <BankPayoutReview key={preparation.attemptId} disabled={saving || statusUnavailable}
+          onMatch={txCode => void updatePreparation(() =>
+            withdrawalService.reconcilePayoutReceipt(withdrawalId, preparation.attemptId, txCode))}
+          onConfirm={reference => void updatePreparation(() =>
+            withdrawalService.confirmPayoutFailure(withdrawalId, preparation.attemptId, reference))} />
       )}
       {canViewReceipt && preparation?.state === "RECEIPT_SAVED" && (
         showReceipt ? <BankScreenshot rowId={withdrawalId} load={() => withdrawalService.getPayoutReceipt(withdrawalId)} />
