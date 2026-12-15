@@ -1,5 +1,7 @@
 "use client";
 
+import { requestId } from "@/lib/request-id";
+
 import { useState } from "react";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import {
@@ -43,7 +45,7 @@ function AdjustBalanceForm({
   // while the dialog is open, so this initializer runs exactly once per open.
   // Retrying a failed submit reuses the key (the server's duplicate guard can
   // then replay instead of double-charging); reopening mints a fresh one.
-  const [idempotencyKey] = useState(() => crypto.randomUUID());
+  const [idempotencyKey] = useState(requestId);
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);

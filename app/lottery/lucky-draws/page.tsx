@@ -1,5 +1,7 @@
 "use client";
-import { useState, type FormEvent } from "react";
+
+import { requestId } from "@/lib/request-id";
+import { useRef, useState, type FormEvent } from "react";
 import { ArrowRight, Plus, Ticket } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { DataTable } from "@/components/tables/DataTable";
@@ -50,10 +52,13 @@ function CreateDialog({
   const tr = useCopy();
   const [file, setFile] = useState<File | null>(null);
   const preview = useObjectUrl(file);
+  const [draftId] = useState(requestId);
+  const uploaded = useRef<{ file: File; url: string } | null>(null);
+  const submitting = useRef(false);
   const [busy, setBusy] = useState(false);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (busy) return;
+    if (submitting.current) return;
     const data = new FormData(e.currentTarget);
     const text = (key: string) => String(data.get(key) ?? "").trim();
     const startsAt = fromMmtInputValue(text("startsAt")),
@@ -77,11 +82,16 @@ function CreateDialog({
       );
       return;
     }
+    submitting.current = true;
     setBusy(true);
     try {
-      const image = await uploadService.uploadImage(file, "lottery");
+      const image = uploaded.current?.file === file
+        ? uploaded.current
+        : await uploadService.uploadImage(file, "lottery");
+      uploaded.current = { file, url: image.url };
       created(
         await api.create({
+          id: draftId,
           name: text("name"),
           description: text("description"),
           pictureUrl: image.url,
@@ -99,6 +109,7 @@ function CreateDialog({
           : tr("Create failed", "ဖန်တီး၍ မရပါ"),
       );
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   }

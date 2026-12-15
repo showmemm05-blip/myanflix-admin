@@ -183,6 +183,7 @@ export interface PaymentAccountTransactionEntry {
 }
 
 export interface RecordPaymentAccountTransactionValues {
+  idempotencyKey: string;
   type: (typeof MANUAL_PAYMENT_ACCOUNT_TRANSACTION_TYPES)[number];
   amount: number;
   referenceCode?: string;

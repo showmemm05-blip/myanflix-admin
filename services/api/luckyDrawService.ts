@@ -47,7 +47,7 @@ export const luckyDrawService = {
     apiClient.get<{ campaign: CampaignListItem; serverTime: string }>(
       path + "/" + encodeURIComponent(id),
     ),
-  create: (input: CampaignInput) => apiClient.post<Campaign>(path, input),
+  create: (input: CampaignInput & { id: string }) => apiClient.post<Campaign>(path, input),
   tickets: (id: string, page: number, search: string) =>
     apiClient.get<Page<Ownership>>(
       path +

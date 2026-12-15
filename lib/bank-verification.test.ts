@@ -34,7 +34,7 @@ test("incomplete or conflicting evidence still requires review", () => {
     { riskReasons: ["DUPLICATE_REFERENCE"] }, { kind: "withdrawal" },
   ];
   for (const patch of cases) {
-    assert.equal(bankMatchBadgeStatus({ ...deposit, ...patch }), "PENDING_REVIEW");
+    assert.equal(bankMatchBadgeStatus({ ...deposit, ...patch }, Date.parse(deposit.submittedAt)), "PENDING_REVIEW");
   }
 });
 

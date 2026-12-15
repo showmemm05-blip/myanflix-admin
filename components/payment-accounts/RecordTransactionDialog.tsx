@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { requestId } from "@/lib/request-id";
+
+import { useRef, useState } from "react";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import {
   Dialog,
@@ -46,6 +48,8 @@ function RecordTransactionForm({
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [idempotencyKey] = useState(requestId);
+  const submitting = useRef(false);
 
   const type = direction === "credit" ? "MANUAL_CREDIT" : "MANUAL_DEBIT";
   const parsedAmount = Number(amount);
@@ -53,12 +57,14 @@ function RecordTransactionForm({
   const wouldGoNegative = direction === "debit" && canSave && parsedAmount > account.balance;
 
   const handleSave = async () => {
-    if (!canSave || saving) return;
+    if (!canSave || saving || submitting.current) return;
+    submitting.current = true;
     setError(null);
     setSaving(true);
     try {
       const result = await paymentAccountService.recordTransaction(account.id, {
         type,
+        idempotencyKey,
         amount: parsedAmount,
         referenceCode: referenceCode.trim() || undefined,
         note: note.trim() || undefined,
@@ -74,6 +80,7 @@ function RecordTransactionForm({
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t.common.somethingWentWrong);
     } finally {
+      submitting.current = false;
       setSaving(false);
     }
   };
