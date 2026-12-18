@@ -115,7 +115,7 @@ export function PayoutPreparation({ withdrawalId, accounts, canViewReceipt, pend
 
   return (
     <section className="mt-3 space-y-3 rounded-lg border border-border p-3" aria-labelledby={`${formId}-title`}>
-      <h3 id={`${formId}-title`} className="text-sm font-medium">{copy.title}</h3>
+      <h3 id={`${formId}-title`} className="text-sm font-semibold">{copy.title}</h3>
       <div className={blocked ? "rounded-md border border-warning/35 bg-warning/10 p-2 text-xs text-warning" : "space-y-1 text-xs text-muted-foreground"}>
         <p role="status">
           {preparation ? copy.states[preparation.state] : loaded ? copy.instructions : copy.unavailable}

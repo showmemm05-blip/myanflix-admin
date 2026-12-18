@@ -178,13 +178,13 @@ export function ReceivingAccountCell({
           <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             {t.deposits.receivingAccountCell.heading}
           </p>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-[11px] text-muted-foreground">
             {t.deposits.receivingAccountCell.subtext}
           </p>
         </div>
 
         <div className="flex flex-col gap-1">
-          <Label className="text-[10px] font-normal text-muted-foreground">
+          <Label className="text-[11px] text-muted-foreground">
             {t.deposits.receivingAccountCell.accountLabel}
           </Label>
           <Select

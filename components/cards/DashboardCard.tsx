@@ -34,10 +34,13 @@ export function DashboardCard({
 
   return (
     <Card className={cn("glass-card py-0", className)}>
-      <CardContent className="flex items-start justify-between gap-4 p-5">
-        <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{title}</p>
-          <p className="mt-2 truncate font-heading text-2xl font-bold tracking-tight tabular-nums">{value}</p>
+      <CardContent className="@container flex items-start justify-between gap-4 p-5">
+        <div className="min-w-0 flex-1">
+          {/* On narrow cards the value can use the full line below the icon and its gap. */}
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground @max-[11rem]:min-h-8">{title}</p>
+          <p className="mt-2 font-heading text-2xl font-bold tracking-tight wrap-anywhere tabular-nums @max-[11rem]:-mr-14 @max-[11rem]:text-xl/8">
+            {value}
+          </p>
           {trendPercent !== undefined && (
             <div className="mt-2 flex items-center gap-1 text-xs">
               <span

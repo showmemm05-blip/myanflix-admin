@@ -265,7 +265,7 @@ export function AdSettingsCard({ settings, error, onRetry, onSaved, canManage, o
     return (
       <Card {...cardProps}>
         <CardHeader>
-          <CardTitle id={`${AD_SETTINGS_CARD_ID}-title`} role="heading" aria-level={2} className="font-semibold">
+          <CardTitle id={`${AD_SETTINGS_CARD_ID}-title`} role="heading" aria-level={2}>
             {c.title}
           </CardTitle>
           <CardAction>
@@ -317,7 +317,7 @@ export function AdSettingsCard({ settings, error, onRetry, onSaved, canManage, o
   return (
     <Card {...cardProps}>
       <CardHeader>
-        <CardTitle id={`${AD_SETTINGS_CARD_ID}-title`} role="heading" aria-level={2} className="font-semibold">
+        <CardTitle id={`${AD_SETTINGS_CARD_ID}-title`} role="heading" aria-level={2}>
           {c.title}
         </CardTitle>
         <CardDescription>{c.description}</CardDescription>

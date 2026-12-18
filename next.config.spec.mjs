@@ -320,7 +320,7 @@ describe("CSP_CONNECT_SRC_EXTRA reaches the Docker build", () => {
   it("docker-compose.yml passes it from .env as a build arg", () => {
     assert.match(
       compose,
-      /CSP_CONNECT_SRC_EXTRA:\s*\$\{CSP_CONNECT_SRC_EXTRA(:-)?\}/,
+      /CSP_CONNECT_SRC_EXTRA:\s*\$\{CSP_CONNECT_SRC_EXTRA:-http:\/\/localhost:8443\}/,
     );
   });
 

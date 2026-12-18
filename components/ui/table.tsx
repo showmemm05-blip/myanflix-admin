@@ -74,7 +74,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
         // (L 0.205) and the "band" was invisible — background (L 0.165) is the
         // darkest token in the theme, so the header now reads as its own
         // surface at a glance instead of a slightly different row.
-        "h-12 bg-background/80 px-3 text-left align-middle text-[11px] font-bold uppercase tracking-[0.14em] whitespace-nowrap text-muted-foreground first:pl-5 last:pr-5 [&:has([role=checkbox])]:pr-0",
+        "h-12 bg-background/80 px-3 text-left align-middle text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap text-muted-foreground first:pl-5 last:pr-5 [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}

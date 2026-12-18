@@ -45,7 +45,7 @@ export function ClaimsFilters({
 
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-border bg-card/40 p-3">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
         <Tabs value={status} onValueChange={(v) => v && onStatusChange(v as LotteryClaimListStatus)}>
           <TabsList className="h-8">
             {LOTTERY_CLAIM_LIST_STATUSES.map((s) => (

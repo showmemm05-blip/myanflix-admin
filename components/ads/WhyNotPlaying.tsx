@@ -228,7 +228,7 @@ export function WhyNotPlaying({
           >
             <ArrowLeft className="size-4" />
           </DialogClose>
-          <DialogTitle className="min-w-0 flex-1 text-base leading-snug font-semibold break-words">
+          <DialogTitle className="min-w-0 flex-1 break-words">
             {w.title(ad.title)}
           </DialogTitle>
           <DialogClose

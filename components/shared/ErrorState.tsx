@@ -28,7 +28,7 @@ export function ErrorState({
         <AlertTriangle className="size-6" />
       </div>
       <div className="space-y-1">
-        <p className="text-sm font-medium">{title ?? t.shared.errorTitle}</p>
+        <p className="text-sm font-semibold">{title ?? t.shared.errorTitle}</p>
         <p className="max-w-sm text-sm text-muted-foreground">{description ?? t.shared.errorDescription}</p>
       </div>
       {onRetry && (

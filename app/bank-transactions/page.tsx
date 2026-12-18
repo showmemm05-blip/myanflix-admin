@@ -365,7 +365,7 @@ function BankTransactionsContent() {
   // Shared by the loaded AND loading DataTable branches so the controls never
   // unmount mid-interaction while a refetch is in flight.
   const tableToolbar = (
-    <div className="flex flex-col gap-2">
+    <div className="flex w-full min-w-0 flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <Select
           items={phoneItems}
@@ -381,7 +381,7 @@ function BankTransactionsContent() {
               <SelectItem key={d.deviceSerial} value={d.deviceSerial}>
                 <span className="flex flex-col">
                   <span className="font-mono text-xs">{d.deviceSerial}</span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-[11px] text-muted-foreground">
                     {d.lastSeenAt ? b.lastSeen(format(new Date(d.lastSeenAt), "d MMM, HH:mm")) : b.neverSeen}
                     {` · ${d.last24hCount} / ${d.totalCapped ? `${d.total}+` : d.total}`}
                   </span>

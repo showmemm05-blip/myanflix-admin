@@ -403,7 +403,7 @@ export function SmsGatewayCard() {
           )}
 
           <div className="flex flex-col gap-3">
-            <p className="text-sm font-medium">{copy.todayTitle}</p>
+            <p className="text-sm font-semibold">{copy.todayTitle}</p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               <Count label={copy.sent} value={sentTotal} hint={copy.sentHint(today.delivered, today.deliveryFailed)} />
               <Count label={copy.failed} value={today.failed} hint={copy.failedHint} tone="danger" />

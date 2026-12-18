@@ -117,7 +117,7 @@ export function DataTable<TData, TValue>({
   return (
     <div className="flex flex-col gap-4">
       {(showSearch || toolbar) && (
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:max-xl:flex-wrap">
           {showSearch && (
             // With a toolbar occupying the right side, the actions hug the
             // search box; without one, they spread to the far edge instead.
@@ -149,7 +149,7 @@ export function DataTable<TData, TValue>({
               {searchActions}
             </div>
           )}
-          {toolbar && <div className="flex flex-wrap items-center gap-2">{toolbar}</div>}
+          {toolbar && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">{toolbar}</div>}
         </div>
       )}
 

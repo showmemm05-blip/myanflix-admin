@@ -176,7 +176,7 @@ export function UserDepositAccountCell({
         </p>
 
         <div className="flex flex-col gap-1">
-          <Label className="text-[10px] font-normal text-muted-foreground">{t.deposits.userAccountCell.accountNameLabel}</Label>
+          <Label className="text-[11px] text-muted-foreground">{t.deposits.userAccountCell.accountNameLabel}</Label>
           <Input
             autoFocus={editing}
             value={name}
@@ -188,7 +188,7 @@ export function UserDepositAccountCell({
         </div>
 
         <div className="flex flex-col gap-1">
-          <Label htmlFor={phoneInputId} className="text-[10px] font-normal text-muted-foreground">{t.deposits.userAccountCell.accountNumberLabel}</Label>
+          <Label htmlFor={phoneInputId} className="text-[11px] text-muted-foreground">{t.deposits.userAccountCell.accountNumberLabel}</Label>
           <Input
             id={phoneInputId}
             value={number}
@@ -203,7 +203,7 @@ export function UserDepositAccountCell({
 
         <div className="flex flex-col gap-1">
           <div className="flex items-center justify-between">
-            <Label className="text-[10px] font-normal text-muted-foreground">{t.deposits.userAccountCell.dateTimeLabel}</Label>
+            <Label className="text-[11px] text-muted-foreground">{t.deposits.userAccountCell.dateTimeLabel}</Label>
             <button
               type="button"
               disabled={saving}
@@ -212,7 +212,7 @@ export function UserDepositAccountCell({
                 setDate(now.slice(0, 10));
                 setTime(now.slice(11));
               }}
-              className="text-[10px] font-medium text-primary hover:underline disabled:opacity-50"
+              className="text-[11px] font-medium text-primary hover:underline disabled:opacity-50"
             >
               {t.deposits.userAccountCell.now}
             </button>
@@ -235,7 +235,7 @@ export function UserDepositAccountCell({
               className="h-7 text-xs [color-scheme:dark]"
             />
           </div>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-[11px] text-muted-foreground">
             {previewDateTime(date, time) ?? t.deposits.userAccountCell.pickDateTime}{t.deposits.userAccountCell.onlyTimeStored}
           </p>
         </div>

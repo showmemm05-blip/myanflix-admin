@@ -18,7 +18,7 @@ services:
         # baked into the Content-Security-Policy connect-src at build time so the
         # browser may PUT uploads there. Leave empty and connect-src stays open to
         # any http/https origin (uploads work, token exfiltration is not blocked).
-        CSP_CONNECT_SRC_EXTRA: ${CSP_CONNECT_SRC_EXTRA:-}
+        CSP_CONNECT_SRC_EXTRA: ${CSP_CONNECT_SRC_EXTRA:-http://localhost:8443}
     ports:
       - "${PORT:-3002}:3002"
     # Does the Next server answer? /login is public and renders without

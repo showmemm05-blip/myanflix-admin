@@ -135,11 +135,17 @@ export function classifyRefreshFailure(status: number | null): RefreshOutcome {
   return { kind: "unreachable" };
 }
 
+// Serialize rotating the cookie across tabs as well as within one tab.
+async function withRefreshLock<T>(work: () => Promise<T>): Promise<T> {
+  return typeof navigator !== "undefined" && navigator.locks
+    ? navigator.locks.request("myanflix-refresh", work) : work();
+}
+
 let refreshPromise: Promise<RefreshOutcome> | null = null;
 
 /** Single-flight: every 401 arriving while a refresh runs waits for that one. */
 function refreshOnce(): Promise<RefreshOutcome> {
-  refreshPromise ??= refreshAccessToken().finally(() => {
+  refreshPromise ??= withRefreshLock(refreshAccessToken).finally(() => {
     refreshPromise = null;
   });
   return refreshPromise;
@@ -156,7 +162,12 @@ function refreshOnce(): Promise<RefreshOutcome> {
 export async function refreshSession(): Promise<string | null> {
   const outcome = await refreshOnce();
   if (outcome.kind === "refreshed") return outcome.accessToken;
-  return outcome.kind === "unreachable" ? tokenStore.getAccessToken() : null;
+  if (outcome.kind === "rejected") {
+    tokenStore.clear();
+    notifyUnauthorized();
+    return null;
+  }
+  return tokenStore.getAccessToken();
 }
 
 /**
@@ -187,7 +198,8 @@ async function refreshAccessToken(): Promise<RefreshOutcome> {
   try {
     response = await fetch(buildUrl("/auth/refresh"), {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      headers: { "Content-Type": "application/json", "X-Myanflix-Session": "cookie" },
       body: JSON.stringify({ refreshToken }),
       // A stalled refresh would hold every waiting request with it. No
       // answer is not a refusal, so it lands on "unreachable" below.
@@ -208,6 +220,7 @@ async function refreshAccessToken(): Promise<RefreshOutcome> {
     return rotatedOr({ kind: "unreachable" });
   }
 
+  if (tokenStore.getRefreshToken() !== refreshToken) return { kind: "unreachable" };
   tokenStore.updateTokens(nextAccessToken, nextRefreshToken);
   return { kind: "refreshed", accessToken: nextAccessToken };
 }
@@ -266,7 +279,9 @@ async function performFetch(
     const response = await fetch(url, {
       ...rest,
       signal,
+      credentials: path.startsWith("/auth/") ? "include" : "same-origin",
       headers: {
+        ...(path.startsWith("/auth/") ? { "X-Myanflix-Session": "cookie" } : {}),
         ...(isFormData ? {} : { "Content-Type": "application/json" }),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...headers,

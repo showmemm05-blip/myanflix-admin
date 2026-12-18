@@ -193,7 +193,7 @@ export default function NewBookPage() {
 
         <div className="space-y-6">
           <div className="space-y-3">
-            <h2 className="text-sm font-medium">{t.books.chooseType.title}</h2>
+            <h2 className="text-sm font-semibold">{t.books.chooseType.title}</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <TypeCard
                 icon={BookOpen}

@@ -33,6 +33,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     if (stored === "en" || stored === "mm") setLanguageState(stored);
   }, []);
 
+  useEffect(() => {
+    document.documentElement.lang = language === "mm" ? "my" : "en";
+  }, [language]);
+
   const setLanguage = useCallback((next: Language) => {
     setLanguageState(next);
     localStorage.setItem(LANGUAGE_STORAGE_KEY, next);

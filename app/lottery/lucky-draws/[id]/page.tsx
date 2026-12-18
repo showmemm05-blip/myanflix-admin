@@ -263,7 +263,7 @@ function CampaignDetail({ id }: { id: string }) {
         </Card>
         <Card className="glass-card">
           <CardContent className="space-y-3">
-            <h2 className="font-semibold">
+            <h2 className="text-lg font-semibold">
               {tr("Winner selection", "ဆုရှင်ရွေးချယ်ခြင်း")}
             </h2>
             <p>

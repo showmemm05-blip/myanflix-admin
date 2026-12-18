@@ -1284,7 +1284,7 @@ export default function BookChaptersPage() {
           {/* Chapter list */}
           <Card className="h-fit gap-3 p-4 lg:sticky lg:top-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-medium">
+              <h2 className="text-sm font-semibold">
                 {t.books.manage.chaptersTitle}
               </h2>
               {canEdit && (
@@ -1525,7 +1525,7 @@ export default function BookChaptersPage() {
                         release — the whole reason a PDF book has chapters. */}
                     <Card className="gap-4 p-6">
                       <div className="space-y-1">
-                        <h2 className="font-medium">
+                        <h2 className="panel-title">
                           {t.books.chapterUpload.title}
                         </h2>
                         <p className="text-sm text-muted-foreground">
@@ -1671,7 +1671,7 @@ export default function BookChaptersPage() {
                       <Card className="gap-4 p-6">
                         <div className="flex items-center gap-2">
                           <CheckCircle2 className="size-4 text-success" />
-                          <h2 className="font-medium">
+                          <h2 className="panel-title">
                             {t.books.conversion.previewPages}
                           </h2>
                         </div>

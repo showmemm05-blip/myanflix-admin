@@ -208,7 +208,7 @@ export function TransferAccountCell({
         </p>
 
         <div className="flex flex-col gap-1">
-          <Label className="text-[10px] font-normal text-muted-foreground">{t.withdrawals.transferAccountCell.quickFillLabel}</Label>
+          <Label className="text-[11px] text-muted-foreground">{t.withdrawals.transferAccountCell.quickFillLabel}</Label>
           <Select
             items={accountItems}
             value={selectedAccountId ?? ""}
@@ -229,7 +229,7 @@ export function TransferAccountCell({
 
         {/* No type field — the account TYPE follows the picked account above. */}
         <div className="flex flex-col gap-1">
-          <Label className="text-[10px] font-normal text-muted-foreground">{t.withdrawals.transferAccountCell.txnCodeLabel}</Label>
+          <Label className="text-[11px] text-muted-foreground">{t.withdrawals.transferAccountCell.txnCodeLabel}</Label>
           <Input
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/[^A-Za-z0-9]/g, "").slice(0, 6))}
@@ -243,7 +243,7 @@ export function TransferAccountCell({
         )}
 
         <div className="flex flex-col gap-1">
-          <Label className="text-[10px] font-normal text-muted-foreground">{t.withdrawals.transferAccountCell.accountNameLabel}</Label>
+          <Label className="text-[11px] text-muted-foreground">{t.withdrawals.transferAccountCell.accountNameLabel}</Label>
           <Input
             autoFocus={editing}
             value={name}
@@ -255,7 +255,7 @@ export function TransferAccountCell({
         </div>
 
         <div className="flex flex-col gap-1">
-          <Label className="text-[10px] font-normal text-muted-foreground">{t.withdrawals.transferAccountCell.accountNumberLabel}</Label>
+          <Label className="text-[11px] text-muted-foreground">{t.withdrawals.transferAccountCell.accountNumberLabel}</Label>
           <Input
             value={number}
             onChange={(e) => setNumber(e.target.value)}
@@ -267,7 +267,7 @@ export function TransferAccountCell({
 
         <div className="flex flex-col gap-1">
           <div className="flex items-center justify-between">
-            <Label className="text-[10px] font-normal text-muted-foreground">{t.withdrawals.transferAccountCell.dateTimeLabel}</Label>
+            <Label className="text-[11px] text-muted-foreground">{t.withdrawals.transferAccountCell.dateTimeLabel}</Label>
             <button
               type="button"
               disabled={saving}
@@ -276,7 +276,7 @@ export function TransferAccountCell({
                 setDate(now.slice(0, 10));
                 setTime(now.slice(11));
               }}
-              className="text-[10px] font-medium text-primary hover:underline disabled:opacity-50"
+              className="text-[11px] font-medium text-primary hover:underline disabled:opacity-50"
             >
               {t.withdrawals.transferAccountCell.now}
             </button>
@@ -299,7 +299,7 @@ export function TransferAccountCell({
               className="h-7 text-xs [color-scheme:dark]"
             />
           </div>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-[11px] text-muted-foreground">
             {previewDateTime(date, time) ?? t.withdrawals.transferAccountCell.pickDateTime}{t.withdrawals.transferAccountCell.onlyTimeStored}
           </p>
         </div>

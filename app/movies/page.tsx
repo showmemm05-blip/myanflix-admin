@@ -205,7 +205,7 @@ export default function MoviesPage() {
         description={t.movies.page.description}
         actions={
           (canEdit || canCreate) && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {canEdit && (
                 <Button
                   variant="outline"

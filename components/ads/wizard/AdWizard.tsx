@@ -317,7 +317,7 @@ export function AdWizard({
         <header className="flex flex-col gap-3 border-b border-border px-4 pt-4 pb-3 sm:gap-3.5 sm:px-6 sm:pt-5">
           <div className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 flex-col gap-0.5">
-              <DialogTitle className="truncate text-base font-semibold sm:text-lg">{title}</DialogTitle>
+              <DialogTitle className="truncate sm:text-lg">{title}</DialogTitle>
               {ad ? (
                 <p className="text-xs text-muted-foreground">{w.titles.typeFixed(formatLabel(t, ad.format))}</p>
               ) : (

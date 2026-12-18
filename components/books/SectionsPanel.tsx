@@ -310,7 +310,7 @@ export function SectionsPanel({
     <Card className="gap-4 p-6">
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1">
-          <h2 className="font-medium">{h.sections}</h2>
+          <h2 className="panel-title">{h.sections}</h2>
           <p className="text-sm text-muted-foreground">{h.sectionsHint}</p>
         </div>
         {canEdit && (

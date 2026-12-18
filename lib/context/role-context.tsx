@@ -11,7 +11,7 @@ import {
 } from "react";
 import { authService } from "@/services/api/authService";
 import { userService } from "@/services/api/userService";
-import { ApiError } from "@/services/api/apiClient";
+import { ApiError, refreshSession } from "@/services/api/apiClient";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { Button } from "@/components/ui/button";
 import { onUnauthorized, tokenStore } from "@/lib/auth/token-store";
@@ -122,7 +122,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const accessToken = tokenStore.getAccessToken();
-    if (!accessToken) {
+    if (!accessToken && !tokenStore.getRefreshToken()) {
       // The token lives in browser storage, which only exists after mount;
       // with none there is nothing to load. Runs once, so no cascade.
       // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -131,9 +131,16 @@ export function RoleProvider({ children }: { children: ReactNode }) {
     }
 
     let cancelled = false;
-    connectSocket(accessToken);
-    userService
-      .getMe()
+    const restore = async () => {
+      const token = accessToken ?? await refreshSession();
+      if (!token) {
+        if (tokenStore.getRefreshToken()) throw new ApiError("Cannot reach MyanFlix", 0);
+        return null;
+      }
+      if (!cancelled) connectSocket(token);
+      return userService.getMe();
+    };
+    restore()
       .then((profile) => {
         if (!cancelled) setCurrentUser(profile);
       })

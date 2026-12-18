@@ -264,7 +264,23 @@
   }
 }
 
+@layer components {
+  /* Keep the compact card and large detail variants free to override the size. */
+  .panel-title {
+    @apply font-heading text-base leading-snug font-semibold;
+  }
+}
+
 @layer utilities {
+  /* Myanmar vowel marks need vertical room and natural character spacing. */
+  :is(.panel-title, [data-slot="label"], [data-slot="page-title"]):lang(my) {
+    line-height: 1.6;
+    letter-spacing: normal;
+  }
+  .uppercase:not(.font-mono):lang(my) {
+    letter-spacing: normal;
+  }
+
   /* Typography for a book chapter — shared by the editor's writing surface
      and its preview so what an author sees while writing is what a reader
      gets. Written by hand rather than pulled from @tailwindcss/typography:
