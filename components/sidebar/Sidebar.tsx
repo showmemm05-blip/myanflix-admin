@@ -100,7 +100,7 @@ function isChildActive(pathname: string, href: string) {
  *
  * The `children.some(...)` half is mandatory, not defensive: People's href is
  * `/users` but Staff is `/staff`; Finance's href is `/finance` but Deposits is
- * `/deposits`, Withdrawals `/withdrawals`, Payment Methods `/payment-accounts`.
+ * `/deposits`, Withdrawals `/withdrawals`, Bank Transactions `/bank-transactions`.
  * A plain `startsWith(item.href)` matches none of those.
  */
 function containsActive(item: NavItem, pathname: string) {

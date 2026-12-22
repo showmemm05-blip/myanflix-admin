@@ -1,29 +1,45 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ListTree, Wallet } from "lucide-react";
+import { ListTree, Plus, Settings2, Wallet } from "lucide-react";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { RequirePermission } from "@/components/shared/RequirePermission";
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/tables/DataTable";
-import { getPaymentAccountLedgerColumns } from "@/components/payment-accounts/LedgerColumns";
+import { getPaymentAccountColumns } from "@/components/payment-accounts/columns";
+import { PaymentAccountFormDialog } from "@/components/payment-accounts/PaymentAccountFormDialog";
+import { ManagePaymentMethodsDialog } from "@/components/payment-accounts/ManagePaymentMethodsDialog";
 import { useAsyncData } from "@/lib/hooks/use-async-data";
 import { paymentAccountService } from "@/services/api/paymentAccountService";
+import { ApiError } from "@/services/api/apiClient";
+import type { PaymentAccount, PaymentAccountType } from "@/types/payment-account";
+import { toast } from "sonner";
 import { useLanguage } from "@/lib/context/language-context";
 import { useRole } from "@/lib/context/role-context";
 import { getSocket } from "@/lib/socket";
 
-function PaymentAccountsLedgerListContent() {
+function PaymentAccountsContent() {
   const { t } = useLanguage();
-  const { can } = useRole();
-  const { data, isLoading, error, refetch } = useAsyncData(
+  const { can, canAny } = useRole();
+  const canCreate = can("PAYMENT_ACCOUNTS.CREATE");
+  // The "Manage methods" dialog is CRUD over the payment-method catalogue,
+  // a different module from the accounts this table lists.
+  const canManageMethods = canAny([
+    "PAYMENT_METHODS.CREATE",
+    "PAYMENT_METHODS.EDIT",
+    "PAYMENT_METHODS.DELETE",
+  ]);
+  const { data, isInitialLoading, error, refetch } = useAsyncData(
     () => paymentAccountService.getAccounts(),
     [],
   );
-  /** Only used for the payment-method logos in the account column. */
   const { data: types } = useAsyncData(() => paymentAccountService.getTypes(), []);
+  const [typeOverrides, setTypeOverrides] = useState<PaymentAccountType[] | null>(null);
+  const accounts = useMemo(() => data ?? [], [data]);
+  const availableTypes = typeOverrides ?? types ?? [];
 
   useEffect(() => {
     const socket = getSocket();
@@ -32,19 +48,115 @@ function PaymentAccountsLedgerListContent() {
     // account (manual entry, deposit/withdrawal link/relink) just triggers a
     // refetch of the list rather than trying to patch one row's Decimal
     // fields client-side.
-    const handleUpdated = () => refetch();
-    socket.on("payment-account.updated", handleUpdated);
+    socket.on("payment-account.updated", refetch);
     return () => {
-      socket.off("payment-account.updated", handleUpdated);
+      socket.off("payment-account.updated", refetch);
     };
-    // refetch's identity changes every render (it's a fresh closure over
-    // setReloadKey each time) but every instance does the same thing, so
-    // resubscribing on each one would be pure churn — safe to omit.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [refetch]);
 
-  const accounts = data ?? [];
-  const columns = getPaymentAccountLedgerColumns({ t, types: types ?? [] });
+  const accountCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const account of accounts) {
+      counts[account.type] = (counts[account.type] ?? 0) + 1;
+    }
+    return counts;
+  }, [accounts]);
+
+  const [formOpen, setFormOpen] = useState(false);
+  const [manageMethodsOpen, setManageMethodsOpen] = useState(false);
+  const [editTarget, setEditTarget] = useState<PaymentAccount | null>(null);
+  const [statusTarget, setStatusTarget] = useState<PaymentAccount | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<PaymentAccount | null>(null);
+  const [statusSubmitting, setStatusSubmitting] = useState(false);
+  const [deleteSubmitting, setDeleteSubmitting] = useState(false);
+
+  const handleToggleStatus = async () => {
+    if (!statusTarget) return;
+    setStatusSubmitting(true);
+    try {
+      const updated = await paymentAccountService.updateAccount(statusTarget.id, {
+        isActive: !statusTarget.isActive,
+      });
+      refetch();
+      toast.success(
+        updated.isActive
+          ? t.paymentAccounts.toggleStatus.activatedToast
+          : t.paymentAccounts.toggleStatus.deactivatedToast,
+        {
+          description: updated.isActive
+            ? t.paymentAccounts.toggleStatus.activatedDescription(statusTarget.accountName)
+            : t.paymentAccounts.toggleStatus.deactivatedDescription(statusTarget.accountName),
+        },
+      );
+      setStatusTarget(null);
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : t.common.somethingWentWrong);
+    } finally {
+      setStatusSubmitting(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleteSubmitting(true);
+    try {
+      await paymentAccountService.deleteAccount(deleteTarget.id);
+      refetch();
+      toast.success(t.paymentAccounts.deleteAccount.deletedToast, {
+        description: t.paymentAccounts.deleteAccount.deletedDescription(deleteTarget.accountName),
+      });
+      setDeleteTarget(null);
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : t.common.somethingWentWrong);
+    } finally {
+      setDeleteSubmitting(false);
+    }
+  };
+
+  const columns = getPaymentAccountColumns({
+    types: availableTypes,
+    canEdit: can("PAYMENT_ACCOUNTS.EDIT"),
+    canDelete: can("PAYMENT_ACCOUNTS.DELETE"),
+    onEdit: (account) => {
+      setEditTarget(account);
+      setFormOpen(true);
+    },
+    onToggleStatus: setStatusTarget,
+    onDelete: setDeleteTarget,
+    t,
+  });
+
+  const pageActions = (
+    <>
+      {can("PAYMENT_ACCOUNTS.LEDGER_MANAGE") && (
+        <Button
+          variant="outline"
+          render={<Link href="/finance/payment-accounts/transactions" />}
+          nativeButton={false}
+        >
+          <ListTree className="size-4" />
+          {t.paymentAccountLedger.list.allTransactionsLink}
+        </Button>
+      )}
+      {canManageMethods && (
+        <Button variant="outline" onClick={() => setManageMethodsOpen(true)}>
+          <Settings2 className="size-4" />
+          {t.paymentAccounts.page.manageMethods}
+        </Button>
+      )}
+      {canCreate && (
+        <Button
+          onClick={() => {
+            setEditTarget(null);
+            setFormOpen(true);
+          }}
+        >
+          <Plus className="size-4" />
+          {t.paymentAccounts.page.addAccount}
+        </Button>
+      )}
+    </>
+  );
 
   if (error) {
     return (
@@ -54,26 +166,13 @@ function PaymentAccountsLedgerListContent() {
     );
   }
 
-  // Sits right beside the table's search input (DataTable searchActions slot).
-  const allTransactionsButton = can("PAYMENT_ACCOUNTS.LEDGER_MANAGE") ? (
-    <Button
-      variant="outline"
-      className="shrink-0"
-      render={<Link href="/finance/payment-accounts/transactions" />}
-      nativeButton={false}
-    >
-      <ListTree className="size-4" />
-      {t.paymentAccountLedger.list.allTransactionsLink}
-    </Button>
-  ) : null;
-
   return (
     <div>
-      {!isLoading && accounts.length === 0 ? (
-        // The table (and its search-side button) is hidden here — keep the
-        // link reachable.
+      {!isInitialLoading && accounts.length === 0 ? (
+        // The table (and its toolbar) is hidden here — keep the buttons
+        // reachable so the first account can be added.
         <div className="flex flex-col gap-4">
-          <div className="flex justify-end">{allTransactionsButton}</div>
+          <div className="flex flex-wrap justify-end gap-2">{pageActions}</div>
           <EmptyState
             icon={Wallet}
             title={t.paymentAccountLedger.list.emptyTitle}
@@ -84,17 +183,72 @@ function PaymentAccountsLedgerListContent() {
         <DataTable
           columns={columns}
           data={accounts}
-          isLoading={isLoading}
+          isLoading={isInitialLoading}
           searchKey="accountName"
           searchPlaceholder={t.paymentAccountLedger.list.searchPlaceholder}
-          searchActions={allTransactionsButton}
+          toolbar={pageActions}
         />
       )}
+
+      <ManagePaymentMethodsDialog
+        open={manageMethodsOpen}
+        onOpenChange={setManageMethodsOpen}
+        types={availableTypes}
+        accountCounts={accountCounts}
+        onTypesChanged={setTypeOverrides}
+        // A rename is carried onto the accounts by the server, so re-read them.
+        onAccountsRenamed={refetch}
+      />
+
+      <PaymentAccountFormDialog
+        account={editTarget}
+        types={availableTypes}
+        open={formOpen}
+        onOpenChange={(o) => {
+          setFormOpen(o);
+          if (!o) setEditTarget(null);
+        }}
+        onSaved={refetch}
+      />
+
+      <ConfirmDialog
+        open={!!statusTarget}
+        onOpenChange={(o) => !o && setStatusTarget(null)}
+        title={
+          statusTarget?.isActive
+            ? t.paymentAccounts.toggleStatus.deactivateTitle
+            : t.paymentAccounts.toggleStatus.activateTitle
+        }
+        description={
+          statusTarget?.isActive
+            ? t.paymentAccounts.toggleStatus.deactivateDescription(statusTarget?.accountName ?? "")
+            : t.paymentAccounts.toggleStatus.activateDescription(statusTarget?.accountName ?? "")
+        }
+        confirmLabel={
+          statusTarget?.isActive
+            ? t.paymentAccounts.toggleStatus.deactivate
+            : t.paymentAccounts.toggleStatus.activate
+        }
+        variant={statusTarget?.isActive ? "destructive" : "default"}
+        loading={statusSubmitting}
+        onConfirm={handleToggleStatus}
+      />
+
+      <ConfirmDialog
+        open={!!deleteTarget}
+        onOpenChange={(o) => !o && setDeleteTarget(null)}
+        title={t.paymentAccounts.deleteAccount.title}
+        description={t.paymentAccounts.deleteAccount.description(deleteTarget?.accountName ?? "")}
+        confirmLabel={t.common.delete}
+        variant="destructive"
+        loading={deleteSubmitting}
+        onConfirm={handleDelete}
+      />
     </div>
   );
 }
 
-export default function PaymentAccountsLedgerListPage() {
+export default function PaymentAccountsPage() {
   const { t } = useLanguage();
   return (
     <RequirePermission
@@ -102,7 +256,7 @@ export default function PaymentAccountsLedgerListPage() {
       title={t.paymentAccountLedger.list.title}
       description={t.paymentAccountLedger.list.description}
     >
-      <PaymentAccountsLedgerListContent />
+      <PaymentAccountsContent />
     </RequirePermission>
   );
 }

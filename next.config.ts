@@ -156,6 +156,17 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // No "X-Powered-By: Next.js" framework fingerprint.
   poweredByHeader: false,
+  async redirects() {
+    // Payment methods and payment accounts became one screen (2026-12-22).
+    // Keeps old bookmarks working; not permanent, so no browser caches it.
+    return [
+      {
+        source: "/payment-accounts",
+        destination: "/finance/payment-accounts",
+        permanent: false,
+      },
+    ];
+  },
   async headers() {
     const isDev = process.env.NODE_ENV !== "production";
     const extraConnectSrc = process.env.CSP_CONNECT_SRC_EXTRA;

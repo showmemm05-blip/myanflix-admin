@@ -18,7 +18,6 @@ import {
   
   Gauge,
   HandCoins,
-  Landmark,
   LayoutDashboard,
   Medal,
   Megaphone,
@@ -382,14 +381,8 @@ export const navItems: NavItem[] = [
         permission: "FINANCE.VIEW",
       },
       {
-        // "Payment Methods" is the customer-facing method catalogue —
-        // PAYMENT_METHODS.*, distinct from the internal ledger below.
-        labelKey: "paymentMethods",
-        href: "/payment-accounts",
-        icon: Landmark,
-        permission: "PAYMENT_METHODS.VIEW",
-      },
-      {
+        // One screen for the accounts and their money; payment methods are
+        // managed from its "Manage Methods" button (PAYMENT_METHODS.*).
         labelKey: "paymentAccounts",
         href: "/finance/payment-accounts",
         icon: Banknote,

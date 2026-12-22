@@ -66,7 +66,6 @@ const en = {
     deposits: "Deposits",
     withdrawals: "Withdrawals",
     bankTransactions: "Bank transactions",
-    paymentMethods: "Payment Methods",
     paymentAccounts: "Payment Accounts",
     limits: "Limits",
     users: "Users",
@@ -2255,15 +2254,8 @@ const en = {
   },
   paymentAccounts: {
     page: {
-      title: "Payment Accounts",
-      description: "Manage the accounts users send deposits to.",
-      loadError: "We couldn't load payment accounts.",
       manageMethods: "Manage Methods",
       addAccount: "Add Account",
-      emptyTitle: "No payment accounts yet",
-      emptyDescription:
-        "Add a payment account so users have somewhere to send deposits.",
-      searchPlaceholder: "Search by account name...",
     },
     toggleStatus: {
       activatedToast: "Account activated",
@@ -2289,10 +2281,6 @@ const en = {
         `${name} will be permanently removed. This action cannot be undone.`,
     },
     columns: {
-      subname: "Subname",
-      accountName: "Account name",
-      accountNumber: "Account number",
-      status: "Status",
       lastUpdated: "Last Updated",
       updatedBySuffix: (username: string) => ` by ${username}`,
     },
@@ -2549,18 +2537,17 @@ const en = {
   paymentAccountLedger: {
     list: {
       title: "Payment Accounts",
-      description: "Track balance and money movement for each payment account.",
+      description: "Manage the accounts users send deposits to and track their money.",
       loadError: "We couldn't load payment account balances.",
       searchPlaceholder: "Search by account name...",
       emptyTitle: "No payment accounts yet",
       emptyDescription:
-        "Add a payment account under Payment Methods to start tracking its balance.",
+        "Add a payment account so users have somewhere to send deposits.",
       viewHistory: "View history",
       allTransactionsLink: "View all transactions",
     },
     columns: {
       account: "Account",
-      accountNumber: "Account number",
       balance: "Balance",
       totalIn: "Total in",
       totalOut: "Total out",
@@ -5444,7 +5431,6 @@ const mm = {
     deposits: "ငွေသွင်း",
     withdrawals: "ငွေထုတ်",
     bankTransactions: "ဘဏ်ငွေလွှဲမှတ်တမ်းများ",
-    paymentMethods: "ငွေပေးချေမှုနည်းလမ်းများ",
     paymentAccounts: "ငွေပေးချေမှုအကောင့်များ",
     limits: "ကန့်သတ်ချက်များ",
     users: "အသုံးပြုသူများ",
@@ -7599,15 +7585,8 @@ const mm = {
   },
   paymentAccounts: {
     page: {
-      title: "ငွေပေးချေမှုအကောင့်များ",
-      description: "အသုံးပြုသူများ ငွေသွင်းသော အကောင့်များကို စီမံပါ။",
-      loadError: "ငွေပေးချေမှုအကောင့်များ ဖွင့်၍မရပါ။",
       manageMethods: "နည်းလမ်းများ စီမံမည်",
       addAccount: "အကောင့်ထည့်မည်",
-      emptyTitle: "ငွေပေးချေမှုအကောင့် မရှိသေးပါ",
-      emptyDescription:
-        "အသုံးပြုသူများ ငွေသွင်းနိုင်ရန် အကောင့်ထည့်ပါ။",
-      searchPlaceholder: "အကောင့်အမည်ဖြင့် ရှာမည်...",
     },
     toggleStatus: {
       activatedToast: "အကောင့် အသက်သွင်းပြီးပါပြီ",
@@ -7633,10 +7612,6 @@ const mm = {
         `${name} ကို အပြီးအပိုင်ဖယ်ရှားပါမည်။ ဤလုပ်ဆောင်ချက်ကို ပြန်ပြင်၍မရပါ။`,
     },
     columns: {
-      subname: "ခွဲအမည်",
-      accountName: "အကောင့်အမည်",
-      accountNumber: "အကောင့်နံပါတ်",
-      status: "အခြေအနေ",
       lastUpdated: "နောက်ဆုံးပြင်ဆင်ခဲ့သည့်ရက်",
       updatedBySuffix: (username: string) => ` — ${username} မှ`,
     },
@@ -7908,18 +7883,17 @@ const mm = {
     list: {
       title: "ငွေပေးချေမှုအကောင့်များ",
       description:
-        "အကောင့်အလိုက် လက်ကျန်နှင့် ငွေဝင်ငွေထွက်ကို ခြေရာခံပါ။",
+        "အသုံးပြုသူများ ငွေသွင်းသော အကောင့်များကို စီမံပြီး လက်ကျန်နှင့် ငွေဝင်ငွေထွက်ကို ခြေရာခံပါ။",
       loadError: "ငွေပေးချေမှုအကောင့် လက်ကျန်များ ရယူ၍မရပါ။",
       searchPlaceholder: "အကောင့်အမည်ဖြင့် ရှာပါ…",
       emptyTitle: "ငွေပေးချေမှုအကောင့် မရှိသေးပါ",
       emptyDescription:
-        "လက်ကျန်ငွေကို ခြေရာခံရန် ငွေပေးချေမှုနည်းလမ်းများအောက်တွင် အကောင့်တစ်ခု ထည့်ပါ။",
+        "အသုံးပြုသူများ ငွေသွင်းနိုင်ရန် အကောင့်ထည့်ပါ။",
       viewHistory: "မှတ်တမ်းကြည့်ရန်",
       allTransactionsLink: "ငွေလွှဲမှုအားလုံးကို ကြည့်ရန်",
     },
     columns: {
       account: "အကောင့်",
-      accountNumber: "အကောင့်နံပါတ်",
       balance: "လက်ကျန်ငွေ",
       totalIn: "စုစုပေါင်း ဝင်ငွေ",
       totalOut: "စုစုပေါင်း ထွက်ငွေ",

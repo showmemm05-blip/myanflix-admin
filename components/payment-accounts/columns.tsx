@@ -3,14 +3,16 @@
 import { format } from "date-fns";
 import Image from "next/image";
 import type { ColumnDef } from "@tanstack/react-table";
-import { ImageIcon, Pencil, Power, Trash2 } from "lucide-react";
+import { History, ImageIcon, Pencil, Power, Trash2 } from "lucide-react";
 import { RowActionButton, RowActions } from "@/components/tables/RowActions";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { formatKyat } from "@/lib/currency";
 import { userLabel } from "@/lib/user-label";
 import type { PaymentAccount, PaymentAccountType } from "@/types/payment-account";
 import type { TranslationShape } from "@/lib/i18n/translations";
 
 interface GetPaymentAccountColumnsOptions {
+  /** Supplies each method's logo; an empty list just falls back to the placeholder icon. */
   types: PaymentAccountType[];
   /** PAYMENT_ACCOUNTS.EDIT — rename and the active/inactive toggle. */
   canEdit: boolean;
@@ -37,9 +39,10 @@ export function getPaymentAccountColumns({
   return [
     {
       accessorKey: "accountName",
-      header: t.paymentAccounts.columns.accountName,
-      // Account and payment method share one cell: the logo alone identifies
-      // the method (its name stays as the tooltip and the image's alt text).
+      header: t.paymentAccountLedger.columns.account,
+      // One cell says which account this is — method (the logo, its name as
+      // tooltip and alt text), holder, number and subname — so the money and
+      // the row buttons still fit on screen beside it.
       cell: ({ row }) => {
         const logoUrl = typeLogo(row.original.type);
         const label = typeLabel(row.original.type);
@@ -55,26 +58,39 @@ export function getPaymentAccountColumns({
                 <ImageIcon className="size-3.5 text-muted-foreground" />
               )}
             </div>
-            <span className="font-medium">{row.original.accountName}</span>
+            <div className="flex flex-col">
+              <span className="font-medium">{row.original.accountName}</span>
+              <span className="text-xs text-muted-foreground">
+                <span className="font-mono">{row.original.accountNumber}</span>
+                {row.original.subname && ` · ${row.original.subname}`}
+              </span>
+            </div>
           </div>
         );
       },
     },
     {
-      accessorKey: "subname",
-      header: t.paymentAccounts.columns.subname,
+      accessorKey: "balance",
+      header: t.paymentAccountLedger.columns.balance,
       cell: ({ row }) => (
-        <span className="text-sm text-muted-foreground">{row.original.subname ?? "—"}</span>
+        <span className={row.original.balance < 0 ? "font-semibold text-destructive tabular-nums" : "font-semibold tabular-nums"}>
+          {formatKyat(row.original.balance)}
+        </span>
       ),
     },
     {
-      accessorKey: "accountNumber",
-      header: t.paymentAccounts.columns.accountNumber,
-      cell: ({ row }) => <span className="font-mono text-sm">{row.original.accountNumber}</span>,
+      accessorKey: "totalIn",
+      header: t.paymentAccountLedger.columns.totalIn,
+      cell: ({ row }) => <span className="text-success tabular-nums">{formatKyat(row.original.totalIn)}</span>,
+    },
+    {
+      accessorKey: "totalOut",
+      header: t.paymentAccountLedger.columns.totalOut,
+      cell: ({ row }) => <span className="text-destructive tabular-nums">{formatKyat(row.original.totalOut)}</span>,
     },
     {
       accessorKey: "isActive",
-      header: t.paymentAccounts.columns.status,
+      header: t.paymentAccountLedger.columns.status,
       cell: ({ row }) => (
         <StatusBadge
           label={row.original.isActive ? t.common.active : t.common.inactive}
@@ -86,10 +102,14 @@ export function getPaymentAccountColumns({
       accessorKey: "updatedAt",
       header: t.paymentAccounts.columns.lastUpdated,
       cell: ({ row }) => (
-        <span className="text-sm text-muted-foreground">
-          {format(new Date(row.original.updatedAt), "d MMM yyyy")}
-          {row.original.updatedBy && t.paymentAccounts.columns.updatedBySuffix(userLabel(row.original.updatedBy))}
-        </span>
+        <div className="flex flex-col text-sm text-muted-foreground">
+          <span>{format(new Date(row.original.updatedAt), "d MMM yyyy")}</span>
+          {row.original.updatedBy && (
+            <span className="text-xs">
+              {t.paymentAccounts.columns.updatedBySuffix(userLabel(row.original.updatedBy))}
+            </span>
+          )}
+        </div>
       ),
     },
     {
@@ -97,9 +117,13 @@ export function getPaymentAccountColumns({
       header: "",
       cell: ({ row }) => {
         const account = row.original;
-        if (!canEdit && !canDelete) return null;
         return (
           <RowActions>
+            <RowActionButton
+              icon={History}
+              label={t.paymentAccountLedger.list.viewHistory}
+              href={`/finance/payment-accounts/${account.id}`}
+            />
             {canEdit && (
               <>
                 <RowActionButton icon={Pencil} label={t.common.edit} onClick={() => onEdit(account)} />
