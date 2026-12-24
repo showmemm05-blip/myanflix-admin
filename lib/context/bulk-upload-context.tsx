@@ -32,6 +32,7 @@ import {
   mapLocalPathToRelativePath,
   type DroppedFolder,
 } from "@/lib/upload/read-dropped-folders";
+import type { Movie } from "@/types/movie";
 
 const FILE_UPLOAD_CONCURRENCY = 4;
 const CHUNK_UPLOAD_CONCURRENCY = 6;
@@ -197,6 +198,7 @@ interface BulkUploadContextValue {
   isOnline: boolean;
   ensureQueue: (queueKey: string) => void;
   addFolders: (queueKey: string, folders: DroppedFolder[], series?: AddFoldersSeries) => Promise<number>;
+  queueEpisode: (queueKey: string, movie: Movie, folder: DroppedFolder) => void;
   pause: (key: string) => void;
   resume: (key: string) => void;
   retry: (key: string) => void;
@@ -310,7 +312,8 @@ export function BulkUploadProvider({ children }: { children: ReactNode }) {
       const maxOrder = restored.reduce((max, j) => Math.max(max, j.queueOrder + 1), 0);
       const existingOrder = nextQueueOrderRef.current.get(queueKey) ?? 0;
       nextQueueOrderRef.current.set(queueKey, Math.max(existingOrder, maxOrder));
-      setJobs((prev) => [...prev, ...restored]);
+      // A job queued while this restore was still reading wins over its saved copy.
+      setJobs((prev) => [...prev, ...restored.filter((r) => !prev.some((j) => j.movieId === r.movieId))]);
       setReadyQueues((prev) => new Set(prev).add(queueKey));
     })();
   }, []);
@@ -715,6 +718,71 @@ export function BulkUploadProvider({ children }: { children: ReactNode }) {
    * derives these from folder names or sequential position before calling).
    * Without it, folders become standalone movies, exactly as before.
    */
+  /** A waiting job that uploads `folder` into the existing placeholder `movie`, at the end of its queue. */
+  const buildJob = useCallback(
+    (queueKey: string, movie: Movie, folder: DroppedFolder, subtitle: string | null): MovieUploadJob => {
+      const assets: BulkAsset[] = folder.files.map((f) => ({
+        relativePath: mapLocalPathToRelativePath(f.relativePath),
+        file: f.file,
+        size: f.file.size,
+        status: "pending",
+        uploadedBytes: 0,
+      }));
+      const queueOrder = nextQueueOrderRef.current.get(queueKey) ?? 0;
+      nextQueueOrderRef.current.set(queueKey, queueOrder + 1);
+      return {
+        key: movie.id,
+        queueKey,
+        movieId: movie.id,
+        folderName: folder.folderName,
+        // The title the server answered, not the one sent: for a movie
+        // it is the name cleaned out of the folder name (`Inception`,
+        // not `Inception 2010 1080p BluRay`); an episode's comes back as sent.
+        title: movie.title,
+        subtitle,
+        assets,
+        status: "waiting",
+        queueOrder,
+        addedAt: Date.now(),
+        needsReattach: false,
+        speedBps: 0,
+        etaSeconds: null,
+        totalSize: sumSizes(assets),
+        uploadedTotal: 0,
+      };
+    },
+    [],
+  );
+
+  /**
+   * Queues one episode whose placeholder row the caller already has. Any
+   * older job for that row (interrupted, or failed) is replaced; one that is
+   * uploading right now is left to finish.
+   */
+  const queueEpisode = useCallback(
+    (queueKey: string, movie: Movie, folder: DroppedFolder) => {
+      const job = buildJob(queueKey, movie, folder, `Season ${movie.seasonNumber} · Episode ${movie.episodeNumber}`);
+      // Files an earlier try already got onto the server are not sent again.
+      const earlier =
+        jobsRef.current.find((j) => j.movieId === movie.id)?.assets ??
+        loadPersisted(queueKey)
+          .find((p) => p.movieId === movie.id)
+          ?.assets.map(restoreAsset) ??
+        [];
+      const sent = new Set(earlier.filter((a) => a.status === "done").map((a) => `${a.relativePath}:${a.size}`));
+      job.assets = job.assets.map((a) =>
+        sent.has(`${a.relativePath}:${a.size}`) ? { ...a, status: "done", uploadedBytes: a.size } : a,
+      );
+      job.uploadedTotal = sumUploaded(job.assets);
+      setJobs((prev) =>
+        prev.some((j) => j.movieId === movie.id && j.status === "uploading")
+          ? prev
+          : [...prev.filter((j) => j.movieId !== movie.id), job],
+      );
+    },
+    [buildJob],
+  );
+
   const addFolders = useCallback(
     async (queueKey: string, folders: DroppedFolder[], series?: AddFoldersSeries): Promise<number> => {
       // Measure every bundle's runtime up front, in parallel, so the
@@ -742,35 +810,12 @@ export function BulkUploadProvider({ children }: { children: ReactNode }) {
               ...(series ? {} : { sourceName: folder.folderName }),
             },
           );
-          const assets: BulkAsset[] = folder.files.map((f) => ({
-            relativePath: mapLocalPathToRelativePath(f.relativePath),
-            file: f.file,
-            size: f.file.size,
-            status: "pending",
-            uploadedBytes: 0,
-          }));
-          const queueOrder = nextQueueOrderRef.current.get(queueKey) ?? 0;
-          nextQueueOrderRef.current.set(queueKey, queueOrder + 1);
-          const job: MovieUploadJob = {
-            key: movie.id,
+          const job = buildJob(
             queueKey,
-            movieId: movie.id,
-            folderName: folder.folderName,
-            // The title the server answered, not the one sent: for a movie
-            // it is the name cleaned out of the folder name (`Inception`,
-            // not `Inception 2010 1080p BluRay`); an episode's comes back as sent.
-            title: movie.title,
-            subtitle: series ? `Season ${series.seasonNumber} · Episode ${series.episodeNumbers[index]}` : null,
-            assets,
-            status: "waiting",
-            queueOrder,
-            addedAt: Date.now(),
-            needsReattach: false,
-            speedBps: 0,
-            etaSeconds: null,
-            totalSize: sumSizes(assets),
-            uploadedTotal: 0,
-          };
+            movie,
+            folder,
+            series ? `Season ${series.seasonNumber} · Episode ${series.episodeNumbers[index]}` : null,
+          );
           setJobs((prev) => [...prev, job]);
           added++;
         } catch {
@@ -779,7 +824,7 @@ export function BulkUploadProvider({ children }: { children: ReactNode }) {
       }
       return added;
     },
-    [],
+    [buildJob],
   );
 
   const pause = useCallback((key: string) => {
@@ -917,6 +962,7 @@ export function BulkUploadProvider({ children }: { children: ReactNode }) {
       isOnline,
       ensureQueue,
       addFolders,
+      queueEpisode,
       pause,
       resume,
       retry,
@@ -933,6 +979,7 @@ export function BulkUploadProvider({ children }: { children: ReactNode }) {
       isOnline,
       ensureQueue,
       addFolders,
+      queueEpisode,
       pause,
       resume,
       retry,
@@ -946,6 +993,13 @@ export function BulkUploadProvider({ children }: { children: ReactNode }) {
   );
 
   return <BulkUploadContext.Provider value={value}>{children}</BulkUploadContext.Provider>;
+}
+
+/** The whole provider, every queue — for the series folder upload, which spans queues. */
+export function useBulkUploads() {
+  const ctx = useContext(BulkUploadContext);
+  if (!ctx) throw new Error("useBulkUploads must be used within a BulkUploadProvider");
+  return ctx;
 }
 
 /**

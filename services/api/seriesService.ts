@@ -82,6 +82,11 @@ export const seriesService = {
     return apiClient.get<PaginatedResponse<AdminEpisode>>("/series/episodes", { params: query });
   },
 
+  /** A draft show with only a name — for a series folder TMDB has no show for. */
+  createUploadPlaceholder(title: string) {
+    return apiClient.post<Series>("/series/upload-placeholder", { title });
+  },
+
   createSeries(values: SeriesFormValues) {
     return apiClient.post<Series>("/series", values);
   },

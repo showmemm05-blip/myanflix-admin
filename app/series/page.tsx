@@ -12,6 +12,11 @@ import { DataTable } from "@/components/tables/DataTable";
 import { ServerPagination } from "@/components/tables/ServerPagination";
 import { getSeriesColumns } from "@/components/series/columns";
 import { missingSeriesDetails, seriesPublishDescription } from "@/components/movies/missingDetails";
+import {
+  SeriesFolderButton,
+  SeriesFolderUploads,
+  useCanUploadSeriesFolder,
+} from "@/components/series/SeriesFolderUpload";
 import { SeriesFormDialog } from "@/components/series/SeriesFormDialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -38,6 +43,7 @@ function SeriesPageContent() {
   const { can } = useRole();
   const router = useRouter();
   const canCreate = can("SERIES.CREATE");
+  const canUploadFolder = useCanUploadSeriesFolder();
   const [accessTypeFilter, setAccessTypeFilter] = useState<string>(ALL);
   const [page, setPage] = useState(1);
   const [items, setItems] = useState<SeriesListItem[] | null>(null);
@@ -182,12 +188,22 @@ function SeriesPageContent() {
         description={t.series.page.description}
         actions={
           canCreate && (
-            <Button onClick={() => setFormOpen(true)}>
-              <Plus className="size-4" />
-              {t.series.createSeries}
-            </Button>
+            <>
+              {canUploadFolder && <SeriesFolderButton />}
+              <Button variant={canUploadFolder ? "outline" : "default"} onClick={() => setFormOpen(true)}>
+                <Plus className="size-4" />
+                {t.series.createSeries}
+              </Button>
+            </>
           )
         }
+      />
+
+      <SeriesFolderUploads
+        onChanged={() => {
+          setItems(null);
+          refetch();
+        }}
       />
 
       {!isLoading && total === 0 && accessTypeFilter === ALL && !search ? (

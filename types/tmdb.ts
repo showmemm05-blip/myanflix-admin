@@ -195,6 +195,16 @@ export interface TmdbSeriesApplyResult {
   report: TmdbFillReport;
 }
 
+/** POST /tmdb/series/:id/episodes. */
+export interface TmdbEpisodesReport {
+  /** False when the show is not linked to TMDB. */
+  linked: boolean;
+  pictures: number;
+  descriptions: number;
+  /** Episodes that needed a picture and have none. */
+  missing: number;
+}
+
 /**
  * The backend's coded refusals of the /tmdb routes (`ApiError.code`):
  * 503 not configured, 502 unreachable / key rejected, 503 rate limited,

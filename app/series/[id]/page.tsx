@@ -2,9 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import Image from "next/image";
 import {
   EyeOff,
   GripVertical,
+  Image as ImageIcon,
   Loader2,
   Pause,
   Pencil,
@@ -23,6 +25,7 @@ import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { STATUS_TONE, getStatusLabel } from "@/components/movies/columns";
 import { SERIES_STATUS_TONE, getSeriesStatusLabel } from "@/components/series/columns";
+import { PublishSeriesDialog } from "@/components/series/PublishSeriesDialog";
 import { EditMovieDialog } from "@/components/movies/EditMovieDialog";
 import { MissingDetailsBox } from "@/components/movies/MissingDetailsLine";
 import {
@@ -64,6 +67,7 @@ import {
 } from "@/lib/context/bulk-upload-context";
 import { foldersFromFileList, parseEpisodeNumber } from "@/lib/upload/read-dropped-folders";
 import { formatEta, formatSpeed } from "@/lib/upload/format";
+import { publishEpisodes, publishSeriesWithEpisodes } from "@/lib/publish-episodes";
 import { GENRE_OPTIONS, LANGUAGES } from "@/lib/constants/movie-options";
 import { parseRatingInput, ratingToInput } from "@/lib/rating";
 import { movieService } from "@/services/api/movieService";
@@ -89,8 +93,22 @@ function sameIds(a: readonly string[], b: readonly string[]): boolean {
   return b.every((id) => seen.has(id));
 }
 
+/** A picture from storage, or a plain placeholder; `className` gives its size. */
+function Artwork({ src, className }: { src: string | null | undefined; className: string }) {
+  return (
+    <div className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted ${className}`}>
+      {src ? (
+        // Not draggable itself, so dragging the picture drags the whole row.
+        <Image src={src} alt="" fill sizes="120px" draggable={false} className="object-cover" />
+      ) : (
+        <ImageIcon className="size-4 text-muted-foreground" />
+      )}
+    </div>
+  );
+}
+
 function SeriesManageContent() {
-  const { t } = useLanguage();
+  const { t, language: uiLanguage } = useLanguage();
   const { can } = useRole();
   // Everything on this screen edits one show: episodes are created by
   // uploading media into it, so they follow the parent series' permissions.
@@ -426,6 +444,31 @@ function SeriesManageContent() {
     } finally {
       setUpdatingStatus(false);
       setStatusConfirmOpen(false);
+      setPublishChoiceOpen(false);
+    }
+  };
+
+  const [publishChoiceOpen, setPublishChoiceOpen] = useState(false);
+  const [publishingSeason, setPublishingSeason] = useState<number | null>(null);
+
+  const handlePublishWithEpisodes = async () => {
+    if (!series) return;
+    setUpdatingStatus(true);
+    try {
+      const result = await publishSeriesWithEpisodes(series);
+      for (const id of result.published) queue.markPublished(id);
+      if (result.failed > 0) {
+        toast.error(t.series.manage.publishSomeFailed(result.failed), { description: t.movies.pleaseTryAgain });
+      } else {
+        toast.success(t.series.publishedToast, { description: t.series.publishedDescription(series.title) });
+      }
+    } catch {
+      toast.error(t.series.statusUpdateFailedToast, { description: t.movies.pleaseTryAgain });
+    } finally {
+      refetchSeries();
+      refetchEpisodes();
+      setUpdatingStatus(false);
+      setPublishChoiceOpen(false);
     }
   };
 
@@ -557,6 +600,44 @@ function SeriesManageContent() {
     actorIds,
   });
 
+  const handleUnpublish = async (episode: Movie) => {
+    try {
+      // Back to waiting: hidden from viewers, and publishable again.
+      await movieService.updateMovie(episode.id, { status: "READY_TO_PUBLISH" });
+      refetchEpisodes();
+      toast.success(t.series.manage.episodeUnpublishedToast);
+    } catch {
+      toast.error(t.series.manage.unpublishEpisodeFailedToast, { description: t.movies.pleaseTryAgain });
+    }
+  };
+
+  const handlePublishSeason = async (seasonNumber: number, ids: string[]) => {
+    setPublishingSeason(seasonNumber);
+    const { published, failed } = await publishEpisodes(ids);
+    for (const id of published) queue.markPublished(id);
+    refetchEpisodes();
+    if (failed > 0) {
+      toast.error(t.series.manage.publishSomeFailed(failed), { description: t.movies.pleaseTryAgain });
+    } else {
+      toast.success(t.series.manage.seasonPublishedToast(published.length));
+    }
+    setPublishingSeason(null);
+  };
+
+  /** Ready to publish, and no upload still working on it. */
+  const isReady = ({ episode, job }: EpisodeRow) =>
+    episode.status === "READY_TO_PUBLISH" && !(job && ACTIVE_JOB_STATUSES.has(job.status));
+  const allRows = [...seasonMap.values()].flat();
+  const hasReadyEpisodes = allRows.some(isReady);
+  const publishedCount = allRows.filter((r) => r.episode.status === "PUBLISHED").length;
+  // An episode reaches viewers only when it and its show are both published.
+  const viewersSee =
+    series.status !== "PUBLISHED"
+      ? t.series.manage.viewersNothing
+      : publishedCount === 0
+        ? t.series.manage.viewersNoEpisodes
+        : t.series.manage.viewersCount(publishedCount, allRows.length);
+
   // A word outside the list stays choosable, so the card never loses it.
   const languageOptions =
     series.language && !LANGUAGES.includes(series.language) ? [...LANGUAGES, series.language] : LANGUAGES;
@@ -570,17 +651,38 @@ function SeriesManageContent() {
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <PageHeader
-        title={series.title}
-        description={t.series.manage.description}
-        actions={
-          <>
+      <Card className="glass-card">
+        <CardContent className="flex flex-wrap items-start gap-4">
+          <Artwork src={series.posterUrl} className="aspect-[2/3] w-16" />
+          <div className="min-w-48 flex-1">
+            <h1 data-slot="page-title" className="text-2xl font-bold tracking-tight">
+              {series.title}
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {[
+                series.releaseYear,
+                series.genre,
+                series.language,
+                series.accessType === "FREE" ? t.movies.accessType.free : t.movies.accessType.subscription,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+            {episodes && <p className="mt-2 text-sm">{viewersSee}</p>}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
             <StatusBadge
               label={getSeriesStatusLabel(t, series.status)}
               tone={SERIES_STATUS_TONE[series.status]}
             />
             {(series.status === "PUBLISHED" ? canUnpublish : canPublish) && (
-              <Button disabled={updatingStatus} onClick={() => setStatusConfirmOpen(true)}>
+              <Button
+                disabled={updatingStatus}
+                onClick={() => {
+                  if (series.status !== "PUBLISHED" && hasReadyEpisodes) setPublishChoiceOpen(true);
+                  else setStatusConfirmOpen(true);
+                }}
+              >
                 {series.status === "PUBLISHED" ? (
                   <>
                     <EyeOff className="size-4" />
@@ -604,9 +706,9 @@ function SeriesManageContent() {
                 {t.series.manage.deleteSeries}
               </Button>
             )}
-          </>
-        }
-      />
+          </div>
+        </CardContent>
+      </Card>
 
       {!queue.isOnline && (
         <div className="flex items-center gap-3 rounded-lg border border-info/25 bg-info/10 px-4 py-3">
@@ -787,8 +889,36 @@ function SeriesManageContent() {
 
       {[...seasonMap.entries()].map(([seasonNumber, rows]) => (
         <Card key={seasonNumber} className="glass-card">
-          <CardHeader className="flex-row items-center justify-between space-y-0">
-            <CardTitle>{t.series.manage.seasonTitle(seasonNumber)}</CardTitle>
+          <CardHeader className="flex flex-row flex-wrap items-center gap-2">
+            <div className="min-w-0 flex-1">
+              <CardTitle>{t.series.manage.seasonTitle(seasonNumber)}</CardTitle>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {t.series.manage.seasonSummary(
+                  rows.length,
+                  rows.filter((r) => r.episode.status === "PUBLISHED").length,
+                )}
+              </p>
+            </div>
+            {canPublish && rows.some(isReady) && (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={publishingSeason !== null || updatingStatus}
+                onClick={() =>
+                  void handlePublishSeason(
+                    seasonNumber,
+                    rows.filter(isReady).map((r) => r.episode.id),
+                  )
+                }
+              >
+                {publishingSeason === seasonNumber ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <Rocket className="size-3.5" />
+                )}
+                {t.series.manage.publishSeason}
+              </Button>
+            )}
             {canUploadMedia && (
               <Button
                 size="icon-sm"
@@ -819,6 +949,10 @@ function SeriesManageContent() {
                       return total > 0 ? Math.round((uploadedBytes(liveJob) / total) * 100) : 0;
                     })()
                   : 0;
+                const summary =
+                  uiLanguage === "mm"
+                    ? episode.descriptionMm || episode.description
+                    : episode.description || episode.descriptionMm;
 
                 return (
                   <div
@@ -838,49 +972,56 @@ function SeriesManageContent() {
                       draggingId === episode.id ? "opacity-50" : ""
                     } ${liveJob?.status === "uploading" ? "border-info/25 bg-info/10" : ""}`}
                   >
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex flex-wrap items-center gap-2.5">
                       <GripVertical className="size-4 shrink-0 cursor-grab text-muted-foreground active:cursor-grabbing" />
-                      <div className="min-w-0 flex-1">
+                      <Artwork
+                        src={episode.posterUrl ?? episode.coverUrl ?? episode.thumbnailUrl}
+                        className="aspect-video w-20 sm:w-28"
+                      />
+                      <div className="min-w-40 flex-1">
                         <p className="truncate text-sm font-medium">
                           <span className="text-muted-foreground">E{episode.episodeNumber ?? "?"}</span> · {episode.title}
                         </p>
-                        {liveJob && liveJob.status === "uploading" && (
-                          <p className="text-xs tabular-nums text-muted-foreground">
-                            {formatSpeed(liveJob.speedBps)} · {formatEta(liveJob.etaSeconds)}
-                          </p>
-                        )}
+                        {summary && <p className="truncate text-xs text-muted-foreground">{summary}</p>}
+                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                          {liveJob ? (
+                            <StatusBadge
+                              label={
+                                liveJob.status === "offline"
+                                  ? t.series.manage.jobStatus.offline
+                                  : liveJob.status === "completed"
+                                    ? t.series.manage.jobStatus.validating
+                                    : liveJob.status === "waiting"
+                                      ? t.uploads.status.waiting
+                                      : liveJob.status === "uploading"
+                                        ? t.uploads.status.uploading
+                                        : liveJob.status === "paused"
+                                          ? t.series.manage.jobStatus.paused
+                                          : t.uploads.status.failed
+                              }
+                              tone={
+                                liveJob.status === "failed"
+                                  ? "danger"
+                                  : liveJob.status === "paused"
+                                    ? "warning"
+                                    : liveJob.status === "waiting"
+                                      ? "neutral"
+                                      : "info"
+                              }
+                            />
+                          ) : (
+                            <StatusBadge label={getStatusLabel(t, episode.status)} tone={STATUS_TONE[episode.status]} />
+                          )}
+                          {episode.duration > 0 && <span>{t.series.manage.minutes(episode.duration)}</span>}
+                          {liveJob && liveJob.status === "uploading" && (
+                            <span className="tabular-nums">
+                              {formatSpeed(liveJob.speedBps)} · {formatEta(liveJob.etaSeconds)}
+                            </span>
+                          )}
+                        </div>
                       </div>
 
-                      {liveJob ? (
-                        <StatusBadge
-                          label={
-                            liveJob.status === "offline"
-                              ? t.series.manage.jobStatus.offline
-                              : liveJob.status === "completed"
-                                ? t.series.manage.jobStatus.validating
-                                : liveJob.status === "waiting"
-                                  ? t.uploads.status.waiting
-                                  : liveJob.status === "uploading"
-                                    ? t.uploads.status.uploading
-                                    : liveJob.status === "paused"
-                                      ? t.series.manage.jobStatus.paused
-                                      : t.uploads.status.failed
-                          }
-                          tone={
-                            liveJob.status === "failed"
-                              ? "danger"
-                              : liveJob.status === "paused"
-                                ? "warning"
-                                : liveJob.status === "waiting"
-                                  ? "neutral"
-                                  : "info"
-                          }
-                        />
-                      ) : (
-                        <StatusBadge label={getStatusLabel(t, episode.status)} tone={STATUS_TONE[episode.status]} />
-                      )}
-
-                      <div className="flex shrink-0 items-center gap-1">
+                      <div className="ml-auto flex shrink-0 items-center gap-1">
                         {liveJob?.status === "uploading" && (
                           <Button size="icon-sm" variant="ghost" title={t.uploads.pause} onClick={() => queue.pause(episode.id)}>
                             <Pause className="size-3.5" />
@@ -902,9 +1043,15 @@ function SeriesManageContent() {
                           </Button>
                         )}
                         {canPublish && !liveJob && episode.status === "READY_TO_PUBLISH" && (
-                          <Button size="sm" onClick={() => handlePublish(episode)}>
+                          <Button size="sm" disabled={publishingSeason !== null} onClick={() => handlePublish(episode)}>
                             <Rocket className="size-3.5" />
                             {t.movies.publish}
+                          </Button>
+                        )}
+                        {canUnpublish && !liveJob && episode.status === "PUBLISHED" && (
+                          <Button size="sm" variant="outline" onClick={() => handleUnpublish(episode)}>
+                            <EyeOff className="size-3.5" />
+                            {t.series.manage.unpublishEpisode}
                           </Button>
                         )}
                         {canEdit && (
@@ -975,6 +1122,17 @@ function SeriesManageContent() {
         }}
         // Refused or broken off: load the show again so nothing half-done is shown.
         onApplyFailed={reloadInfo}
+      />
+
+      <PublishSeriesDialog
+        open={publishChoiceOpen}
+        onOpenChange={setPublishChoiceOpen}
+        title={t.series.publishConfirmTitle}
+        // Says what a missing poster or category leaves out, as the plain confirm does.
+        description={seriesPublishDescription(t, series.title, missingSeriesDetails(series))}
+        loading={updatingStatus}
+        onSeriesAndEpisodes={() => void handlePublishWithEpisodes()}
+        onSeriesOnly={() => void handleToggleSeriesStatus()}
       />
 
       <ConfirmDialog

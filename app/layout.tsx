@@ -9,6 +9,7 @@ import { RoleProvider } from "@/lib/context/role-context";
 import { SidebarProvider } from "@/lib/context/sidebar-context";
 import { UploadProvider } from "@/lib/context/upload-context";
 import { BulkUploadProvider } from "@/lib/context/bulk-upload-context";
+import { SeriesFolderUploadProvider } from "@/lib/context/series-folder-upload-context";
 import { AppShell } from "@/components/layout/AppShell";
 import { GlobalUploadIndicator } from "@/components/uploads/GlobalUploadIndicator";
 import { AdminDepositNotifications } from "@/components/deposits/AdminDepositNotifications";
@@ -66,9 +67,11 @@ export default function RootLayout({
                 <SidebarProvider>
                   <UploadProvider>
                     <BulkUploadProvider>
-                      <AppShell>{children}</AppShell>
-                      <GlobalUploadIndicator />
-                      <AdminDepositNotifications />
+                      <SeriesFolderUploadProvider>
+                        <AppShell>{children}</AppShell>
+                        <GlobalUploadIndicator />
+                        <AdminDepositNotifications />
+                      </SeriesFolderUploadProvider>
                     </BulkUploadProvider>
                   </UploadProvider>
                 </SidebarProvider>

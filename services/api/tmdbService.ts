@@ -5,6 +5,7 @@ import type {
   TmdbMovieState,
   TmdbPreview,
   TmdbSearchAnswer,
+  TmdbEpisodesReport,
   TmdbSeriesApplyResult,
   TmdbSeriesState,
   TmdbStatus,
@@ -40,6 +41,9 @@ function searchParams(query: string, year: number | null | undefined) {
  * MOVIES.EDIT + MEDIA.UPLOAD; the series calls the same with SERIES.*, and
  * creating a series from TMDB needs SERIES.CREATE + MEDIA.UPLOAD.
  */
+/** One picture per episode, so a long show takes a while. */
+const EPISODES_TIMEOUT_MS = 5 * 60_000;
+
 export const tmdbService = {
   /** Whether the server can reach TMDB. `fresh` skips the server's 60-second memory ("Check again"). */
   getStatus(fresh = false) {
@@ -106,6 +110,11 @@ export const tmdbService = {
       { tmdbId, fields },
       { timeoutMs: TMDB_APPLY_TIMEOUT_MS },
     );
+  },
+
+  /** A picture and the English text for every episode of a linked show that has none. */
+  fillSeriesEpisodes(seriesId: string) {
+    return apiClient.post<TmdbEpisodesReport>(`/tmdb/series/${seriesId}/episodes`, {}, { timeoutMs: EPISODES_TIMEOUT_MS });
   },
 
   getSeriesState(seriesId: string) {
