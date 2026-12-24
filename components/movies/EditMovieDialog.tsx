@@ -138,7 +138,6 @@ function EditMovieForm({
   // rather than a literal 0 the admin would have to notice and delete.
   const [duration, setDuration] = useState(movie.duration > 0 ? String(movie.duration) : "");
   const [rating, setRating] = useState(ratingToInput(movie.rating));
-  const [accessType, setAccessType] = useState<Movie["accessType"]>(movie.accessType);
   const [status, setStatus] = useState<Movie["status"]>(movie.status);
   const isEpisode = movie.seriesId !== null;
   const [seasonNumber, setSeasonNumber] = useState(String(movie.seasonNumber ?? 1));
@@ -215,7 +214,7 @@ function EditMovieForm({
     // Below 1 is "not entered": the API rejects 0, so clearing the field
     // leaves the stored runtime untouched instead of zeroing it.
     duration: Math.round(Number(duration)),
-    accessType: isEpisode ? accessType : "FREE",
+    accessType: "FREE",
     status,
     categoryIds,
     actorIds,
@@ -657,19 +656,7 @@ function EditMovieForm({
         <div className="grid grid-cols-2 gap-3">
           <div className="flex flex-col gap-1.5">
             <Label>{t.movies.editDialog.accessTypeLabel}</Label>
-            {isEpisode ? (
-              <Select value={accessType} onValueChange={(v) => v && setAccessType(v as Movie["accessType"])}>
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="FREE">{t.movies.accessType.free}</SelectItem>
-                  <SelectItem value="SUBSCRIPTION">{t.movies.accessType.subscription}</SelectItem>
-                </SelectContent>
-              </Select>
-            ) : (
-              <p className="text-sm text-muted-foreground">{t.movies.accessType.free}</p>
-            )}
+            <p className="text-sm text-muted-foreground">{t.movies.accessType.free}</p>
           </div>
           <div className="flex flex-col gap-1.5">
             <Label>{t.movies.editDialog.statusLabel}</Label>

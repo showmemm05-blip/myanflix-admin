@@ -873,8 +873,6 @@ const en = {
       ratingHint: "Leave empty for no rating.",
       ratingInvalidToast: "Rating must be a number between 0 and 10.",
       accessTypeLabel: "Access type",
-      accessTypeHelp:
-        "Governs every season and episode, including ones added later.",
       createSeriesButton: "Create series",
     },
     manage: {
@@ -6279,8 +6277,6 @@ const mm = {
       ratingInvalidToast:
         "အဆင့်သတ်မှတ်ချက်သည် 0 နှင့် 10 ကြားရှိ ကိန်းဂဏန်း ဖြစ်ရပါမည်။",
       accessTypeLabel: "ဝင်ရောက်ခွင့်အမျိုးအစား",
-      accessTypeHelp:
-        "ရာသီနှင့်အပိုင်းတိုင်း၊ နောက်ပိုင်းထည့်မည့်အရာများပါ အကျုံးဝင်ပါသည်။",
       createSeriesButton: "စီးရီး ဖန်တီးမည်",
     },
     manage: {

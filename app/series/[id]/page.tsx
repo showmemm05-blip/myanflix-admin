@@ -75,7 +75,6 @@ import { seriesService } from "@/services/api/seriesService";
 import { tmdbService } from "@/services/api/tmdbService";
 import { uploadService } from "@/services/api/uploadService";
 import type { Movie } from "@/types/movie";
-import type { Series } from "@/types/series";
 import { toast } from "sonner";
 
 /** One row of a season's list — a server episode, possibly overlaid with its live upload job. */
@@ -146,7 +145,6 @@ function SeriesManageContent() {
   const [country, setCountry] = useState<string | null>(null);
   const [releaseYear, setReleaseYear] = useState("");
   const [rating, setRating] = useState("");
-  const [accessType, setAccessType] = useState<Series["accessType"]>("SUBSCRIPTION");
   const [categoryIds, setCategoryIds] = useState<string[]>([]);
   // Show-level cast. PUT `set`s the whole list, so this is seeded from the
   // stored cast and echoed back on every save — an empty array would wipe it.
@@ -180,7 +178,6 @@ function SeriesManageContent() {
     setCountry(series.country ?? null);
     setReleaseYear(String(series.releaseYear));
     setRating(ratingToInput(series.rating));
-    setAccessType(series.accessType);
     setCategoryIds(series.categories.map((c) => c.id));
     // `?? []` guards a response cached before the cast field existed.
     setActorIds((series.actors ?? []).map((a) => a.id));
@@ -273,7 +270,6 @@ function SeriesManageContent() {
         country: country ?? "",
         releaseYear: Number(releaseYear) || new Date().getFullYear(),
         rating: ratingValue,
-        accessType,
         categoryIds,
         actorIds,
         // A picture goes out only when a new one was picked; otherwise the
@@ -579,7 +575,6 @@ function SeriesManageContent() {
     (country ?? "") !== (series.country ?? "") ||
     Number(releaseYear) !== series.releaseYear ||
     parseRatingInput(rating) !== series.rating ||
-    accessType !== series.accessType ||
     !sameIds(categoryIds, series.categories.map((c) => c.id)) ||
     !sameIds(actorIds, (series.actors ?? []).map((a) => a.id)) ||
     thumbnailFile !== null ||
@@ -800,14 +795,7 @@ function SeriesManageContent() {
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
               <Label>{t.series.form.accessTypeLabel}</Label>
-              <Select value={accessType} onValueChange={(v) => v && setAccessType(v as Series["accessType"])}>
-                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="FREE">{t.movies.accessType.free}</SelectItem>
-                  <SelectItem value="SUBSCRIPTION">{t.movies.accessType.subscription}</SelectItem>
-                </SelectContent>
-              </Select>
-              <p className="text-xs text-muted-foreground">{t.series.form.accessTypeHelp}</p>
+              <p className="text-sm text-muted-foreground">{t.movies.accessType.free}</p>
             </div>
             <MediaTypeSelect kind="series" value={country} onChange={setCountry} />
           </div>

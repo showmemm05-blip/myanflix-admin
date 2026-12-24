@@ -74,7 +74,6 @@ function SeriesForm({ series, onOpenChange, onSaved, onCreatedFromTmdb, onCreati
   const [country, setCountry] = useState<string | null>(series?.country ?? null);
   const [releaseYear, setReleaseYear] = useState(String(series?.releaseYear ?? new Date().getFullYear()));
   const [rating, setRating] = useState(ratingToInput(series?.rating));
-  const [accessType, setAccessType] = useState<Series["accessType"]>(series?.accessType ?? "SUBSCRIPTION");
   // Seeded from the stored cast: PUT `set`s the whole list, so sending an
   // empty array while editing would wipe the actors already on the show.
   const [actorIds, setActorIds] = useState<string[]>((series?.actors ?? []).map((a) => a.id));
@@ -183,7 +182,6 @@ function SeriesForm({ series, onOpenChange, onSaved, onCreatedFromTmdb, onCreati
         country: country ?? "",
         releaseYear: Number(releaseYear) || new Date().getFullYear(),
         rating: ratingValue,
-        accessType,
         actorIds,
       };
       const saved = series
@@ -347,14 +345,7 @@ function SeriesForm({ series, onOpenChange, onSaved, onCreatedFromTmdb, onCreati
             <MediaTypeSelect kind="series" value={country} onChange={setCountry} />
             <div className="flex flex-col gap-1.5">
               <Label>{t.series.form.accessTypeLabel}</Label>
-              <Select value={accessType} onValueChange={(v) => v && setAccessType(v as Series["accessType"])}>
-                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="FREE">{t.movies.accessType.free}</SelectItem>
-                  <SelectItem value="SUBSCRIPTION">{t.movies.accessType.subscription}</SelectItem>
-                </SelectContent>
-              </Select>
-              <p className="text-xs text-muted-foreground">{t.series.form.accessTypeHelp}</p>
+              <p className="text-sm text-muted-foreground">{t.movies.accessType.free}</p>
             </div>
             <ActorPicker value={actorIds} onChange={setActorIds} disabled={saving} hint={t.actors.picker.seriesHint} />
           </>
