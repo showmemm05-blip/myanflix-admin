@@ -56,6 +56,7 @@ export interface MovieCategory {
   name: string;
   description: string | null;
   movieCount: number;
+  seriesCount?: number;
 }
 
 export interface MovieUploadFormValues {

@@ -411,7 +411,8 @@ const en = {
       addCategory: "Add Category",
       emptyTitle: "No categories yet",
       emptyDescription: "Create a category to help organize the catalog.",
-      movieCount: (n: number) => `${n} movies`,
+      movieCount: (n: number) => (n === 1 ? "1 movie" : `${n} movies`),
+      seriesCount: (n: number) => `${n} series`,
       editDialogTitle: "Edit category",
       addDialogTitle: "Add category",
       name: "Name",
@@ -5843,6 +5844,7 @@ const mm = {
       emptyDescription:
         "ရုပ်ရှင်များကို စုစည်းရန် အမျိုးအစားတစ်ခု ထည့်ပါ။",
       movieCount: (n: number) => `ရုပ်ရှင် ${n} ခု`,
+      seriesCount: (n: number) => `စီးရီး ${n} ခု`,
       editDialogTitle: "အမျိုးအစား ပြင်ဆင်မည်",
       addDialogTitle: "အမျိုးအစား ထည့်မည်",
       name: "အမည်",

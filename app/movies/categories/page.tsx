@@ -175,7 +175,9 @@ export default function CategoriesPage() {
                   {category.description}
                 </p>
               )}
-              <p className="mt-3 text-xs tabular-nums text-muted-foreground">{t.movies.categories.movieCount(category.movieCount)}</p>
+              <p className="mt-3 text-xs tabular-nums text-muted-foreground">
+                {t.movies.categories.movieCount(category.movieCount)} · {t.movies.categories.seriesCount(category.seriesCount ?? 0)}
+              </p>
             </Card>
           ))}
         </div>
