@@ -3,7 +3,7 @@
  * (components/movies/missingDetails.ts): a poster, a description in either
  * language and a category are "must have"; the banner, the actors, the
  * director and the age rating are "good to have"; a series is never asked
- * for a director or an age rating, an episode for nothing at all. The line
+ * for a director, an episode for nothing at all. The line
  * is amber, green or — while TMDB is still looking — one grey sentence, and
  * Publish asks first only when something in "must have" is missing. Also:
  * what a save leaves stored when the form is behind the server, and which
@@ -140,6 +140,7 @@ function series(overrides: Partial<Series> = {}): Series {
     country: "Korean",
     releaseYear: 2021,
     rating: 0,
+    ageRating: "PG13",
     accessType: "SUBSCRIPTION",
     status: "DRAFT",
     categories: [{ id: "cat-thriller", name: "Thriller" }],
@@ -188,9 +189,9 @@ describe("the keys and their order", () => {
     assert.deepEqual([...MUST_HAVE_KEYS], ["poster", "description", "categories"]);
   });
 
-  it("good to have: banner, actors, director, age rating — a series only the first two", () => {
+  it("good to have: banner, actors, director, age rating — a series all but the director", () => {
     assert.deepEqual([...GOOD_TO_HAVE_KEYS], ["cover", "cast", "director", "ageRating"]);
-    assert.deepEqual([...SERIES_GOOD_TO_HAVE_KEYS], ["cover", "cast"]);
+    assert.deepEqual([...SERIES_GOOD_TO_HAVE_KEYS], ["cover", "cast", "ageRating"]);
   });
 });
 
@@ -287,15 +288,22 @@ describe("an episode is asked for nothing", () => {
 });
 
 describe("missingSeriesDetails — a series as stored", () => {
-  it("everything in place: nothing is missing, though a series has no director or age rating", () => {
+  it("everything in place: nothing is missing, though a series has no director", () => {
     assert.deepEqual(missingSeriesDetails(series()), NOTHING);
   });
 
-  it("a bare series lacks the same three, and only banner and actors beside", () => {
-    const bare = series({ posterUrl: null, coverUrl: null, description: "", categories: [], actors: [] });
+  it("a bare series lacks the same three, and banner, actors and age rating beside", () => {
+    const bare = series({
+      posterUrl: null,
+      coverUrl: null,
+      description: "",
+      categories: [],
+      actors: [],
+      ageRating: null,
+    });
     assert.deepEqual(missingSeriesDetails(bare), {
       mustHave: ["poster", "description", "categories"],
-      goodToHave: ["cover", "cast"],
+      goodToHave: ["cover", "cast", "ageRating"],
     });
   });
 
@@ -355,7 +363,7 @@ describe("missingFormDetails — what the edit form holds now", () => {
     assert.deepEqual(missingFormDetails("movie", spaces), { mustHave: ["description"], goodToHave: ["director"] });
   });
 
-  it("a series form has no director or age rating and is not asked for them", () => {
+  it("a series form has no director and is not asked for one, only for an age rating", () => {
     const seriesForm: MissingFormInput = {
       posterUrl: null,
       posterFile: null,
@@ -368,8 +376,9 @@ describe("missingFormDetails — what the edit form holds now", () => {
     };
     assert.deepEqual(missingFormDetails("series", seriesForm), {
       mustHave: ["poster", "categories"],
-      goodToHave: ["cover", "cast"],
+      goodToHave: ["cover", "cast", "ageRating"],
     });
+    assert.deepEqual(missingFormDetails("series", { ...seriesForm, ageRating: "PG13" }).goodToHave, ["cover", "cast"]);
   });
 
   it("an episode's form is asked for nothing", () => {

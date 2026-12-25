@@ -70,7 +70,7 @@ import { probeBundleDurationSeconds, secondsToMinutes } from "@/lib/upload/probe
 import { readSeasonFolder, type SeriesFolderEpisode } from "@/lib/upload/series-folder";
 import { formatEta, formatSpeed } from "@/lib/upload/format";
 import { publishEpisodes, publishSeriesWithEpisodes } from "@/lib/publish-episodes";
-import { GENRE_OPTIONS, LANGUAGES } from "@/lib/constants/movie-options";
+import { AGE_RATING_LABELS, AGE_RATINGS, GENRE_OPTIONS, LANGUAGES, type AgeRating } from "@/lib/constants/movie-options";
 import { parseRatingInput, ratingToInput } from "@/lib/rating";
 import { movieService } from "@/services/api/movieService";
 import { seriesService } from "@/services/api/seriesService";
@@ -91,6 +91,9 @@ const ACTIVE_JOB_STATUSES = new Set(["waiting", "uploading", "paused", "offline"
 // to a second request, which therefore waits and asks again (5 minutes in all).
 const PICTURES_BUSY_WAIT_MS = 5000;
 const PICTURES_BUSY_TRIES = 60;
+
+/** The select's value for "no age rating"; a select item cannot be null. */
+const AGE_NOT_SET = "__none__";
 
 /** Same ids, whatever the order — a cast or category list is a set. */
 function sameIds(a: readonly string[], b: readonly string[]): boolean {
@@ -152,6 +155,7 @@ function SeriesManageContent() {
   const [country, setCountry] = useState<string | null>(null);
   const [releaseYear, setReleaseYear] = useState("");
   const [rating, setRating] = useState("");
+  const [ageRating, setAgeRating] = useState<AgeRating | null>(null);
   const [categoryIds, setCategoryIds] = useState<string[]>([]);
   // Show-level cast. PUT `set`s the whole list, so this is seeded from the
   // stored cast and echoed back on every save — an empty array would wipe it.
@@ -185,6 +189,8 @@ function SeriesManageContent() {
     setCountry(series.country ?? null);
     setReleaseYear(String(series.releaseYear));
     setRating(ratingToInput(series.rating));
+    // `?? null`: a backend from before the age rating leaves the field out.
+    setAgeRating(series.ageRating ?? null);
     setCategoryIds(series.categories.map((c) => c.id));
     // `?? []` guards a response cached before the cast field existed.
     setActorIds((series.actors ?? []).map((a) => a.id));
@@ -277,6 +283,7 @@ function SeriesManageContent() {
         country: country ?? "",
         releaseYear: Number(releaseYear) || new Date().getFullYear(),
         rating: ratingValue,
+        ageRating,
         categoryIds,
         actorIds,
         // A picture goes out only when a new one was picked; otherwise the
@@ -688,6 +695,7 @@ function SeriesManageContent() {
     (country ?? "") !== (series.country ?? "") ||
     Number(releaseYear) !== series.releaseYear ||
     parseRatingInput(rating) !== series.rating ||
+    ageRating !== (series.ageRating ?? null) ||
     !sameIds(categoryIds, series.categories.map((c) => c.id)) ||
     !sameIds(actorIds, (series.actors ?? []).map((a) => a.id)) ||
     thumbnailFile !== null ||
@@ -706,6 +714,7 @@ function SeriesManageContent() {
     descriptionMm,
     categoryIds,
     actorIds,
+    ageRating,
   });
 
   const handleUnpublish = async (episode: Movie) => {
@@ -749,6 +758,8 @@ function SeriesManageContent() {
   // A word outside the list stays choosable, so the card never loses it.
   const languageOptions =
     series.language && !LANGUAGES.includes(series.language) ? [...LANGUAGES, series.language] : LANGUAGES;
+  const ageRatingItems: Record<string, string> = { [AGE_NOT_SET]: t.tmdbPages.editMovie.ageRatingNotSet };
+  for (const value of AGE_RATINGS) ageRatingItems[value] = AGE_RATING_LABELS[value];
 
   // The "From TMDB" marks only say where a value came from: a picked file,
   // or a letter typed in the English box, makes its mark go.
@@ -905,7 +916,22 @@ function SeriesManageContent() {
               {rating === "" && <p className="text-xs text-muted-foreground">{t.series.form.ratingHint}</p>}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+            <div className="flex flex-col gap-1.5">
+              <Label>{t.tmdbPages.editMovie.ageRatingLabel}</Label>
+              <Select
+                items={ageRatingItems}
+                value={ageRating ?? AGE_NOT_SET}
+                onValueChange={(v) => v && setAgeRating(v === AGE_NOT_SET ? null : (v as AgeRating))}
+              >
+                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {Object.entries(ageRatingItems).map(([value, label]) => (
+                    <SelectItem key={value} value={value}>{label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
             <div className="flex flex-col gap-1.5">
               <Label>{t.series.form.accessTypeLabel}</Label>
               <p className="text-sm text-muted-foreground">{t.movies.accessType.free}</p>

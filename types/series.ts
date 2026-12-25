@@ -1,5 +1,6 @@
 import type { AccessType, Movie } from "./movie";
 import type { ActorRef } from "./actor";
+import type { AgeRating } from "@/lib/constants/movie-options";
 
 /** Show-level visibility — independent of episode MovieStatus. Users only ever see PUBLISHED series. */
 export type SeriesStatus = "DRAFT" | "PUBLISHED" | "UNPUBLISHED";
@@ -20,6 +21,8 @@ export interface Series {
   releaseYear: number;
   /** Admin-set 0–10, same meaning as Movie.rating: 0 = not rated. */
   rating: number;
+  /** Staff-chosen, same meaning as Movie.ageRating: null = not set. */
+  ageRating: AgeRating | null;
   /** One access type for the whole show — episodes are never gated individually. */
   accessType: AccessType;
   status: SeriesStatus;
@@ -58,6 +61,8 @@ export interface SeriesFormValues {
   releaseYear: number;
   /** 0–10, one decimal; 0 clears it back to "not rated". */
   rating?: number;
+  /** null clears it back to "not set". Omit to leave it alone. */
+  ageRating?: AgeRating | null;
   posterUrl?: string;
   coverUrl?: string;
   accessType?: AccessType;

@@ -28,7 +28,7 @@ import { TmdbResultSummary } from "@/components/tmdb/TmdbResultSummary";
 import { tmdbErrorCode, tmdbErrorMessage } from "@/components/tmdb/tmdbWords";
 import { seriesService } from "@/services/api/seriesService";
 import { tmdbService } from "@/services/api/tmdbService";
-import { GENRE_OPTIONS, LANGUAGES } from "@/lib/constants/movie-options";
+import { AGE_RATING_LABELS, AGE_RATINGS, GENRE_OPTIONS, LANGUAGES, type AgeRating } from "@/lib/constants/movie-options";
 import { parseRatingInput, ratingToInput } from "@/lib/rating";
 import { useTmdbConnection } from "@/lib/hooks/use-tmdb-states";
 import { useLanguage } from "@/lib/context/language-context";
@@ -36,6 +36,9 @@ import { useRole } from "@/lib/context/role-context";
 import type { Series } from "@/types/series";
 import type { TmdbSearchResult } from "@/types/tmdb";
 import { toast } from "sonner";
+
+/** The select's value for "no age rating"; a select item cannot be null. */
+const AGE_NOT_SET = "__none__";
 
 interface SeriesFormDialogProps {
   open: boolean;
@@ -74,6 +77,7 @@ function SeriesForm({ series, onOpenChange, onSaved, onCreatedFromTmdb, onCreati
   const [country, setCountry] = useState<string | null>(series?.country ?? null);
   const [releaseYear, setReleaseYear] = useState(String(series?.releaseYear ?? new Date().getFullYear()));
   const [rating, setRating] = useState(ratingToInput(series?.rating));
+  const [ageRating, setAgeRating] = useState<AgeRating | null>(series?.ageRating ?? null);
   // Seeded from the stored cast: PUT `set`s the whole list, so sending an
   // empty array while editing would wipe the actors already on the show.
   const [actorIds, setActorIds] = useState<string[]>((series?.actors ?? []).map((a) => a.id));
@@ -182,6 +186,7 @@ function SeriesForm({ series, onOpenChange, onSaved, onCreatedFromTmdb, onCreati
         country: country ?? "",
         releaseYear: Number(releaseYear) || new Date().getFullYear(),
         rating: ratingValue,
+        ageRating,
         actorIds,
       };
       const saved = series
@@ -201,6 +206,8 @@ function SeriesForm({ series, onOpenChange, onSaved, onCreatedFromTmdb, onCreati
   // A word outside the list stays choosable, so editing never loses it.
   const languageOptions =
     series?.language && !LANGUAGES.includes(series.language) ? [...LANGUAGES, series.language] : LANGUAGES;
+  const ageRatingItems: Record<string, string> = { [AGE_NOT_SET]: t.tmdbPages.editMovie.ageRatingNotSet };
+  for (const value of AGE_RATINGS) ageRatingItems[value] = AGE_RATING_LABELS[value];
   // While a TMDB show is on the table the hand-typed fields step aside.
   const byHand = !candidate && !existing;
 
@@ -340,6 +347,21 @@ function SeriesForm({ series, onOpenChange, onSaved, onCreatedFromTmdb, onCreati
                   onChange={(e) => setRating(e.target.value)}
                 />
                 {rating === "" && <p className="text-xs text-muted-foreground">{t.series.form.ratingHint}</p>}
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label>{t.tmdbPages.editMovie.ageRatingLabel}</Label>
+                <Select
+                  items={ageRatingItems}
+                  value={ageRating ?? AGE_NOT_SET}
+                  onValueChange={(v) => v && setAgeRating(v === AGE_NOT_SET ? null : (v as AgeRating))}
+                >
+                  <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(ageRatingItems).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>{label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
             <MediaTypeSelect kind="series" value={country} onChange={setCountry} />

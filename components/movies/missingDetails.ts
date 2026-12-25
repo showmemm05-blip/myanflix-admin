@@ -29,8 +29,8 @@ import type { TmdbLookupStatus } from "@/types/tmdb";
 export const MUST_HAVE_KEYS = ["poster", "description", "categories"] as const;
 /** In the order they are always listed. `cover` is the banner, `cast` the actors. */
 export const GOOD_TO_HAVE_KEYS = ["cover", "cast", "director", "ageRating"] as const;
-/** A series has no director and no age rating column. */
-export const SERIES_GOOD_TO_HAVE_KEYS = ["cover", "cast"] as const;
+/** A series has no director. */
+export const SERIES_GOOD_TO_HAVE_KEYS = ["cover", "cast", "ageRating"] as const;
 
 export type MustHaveKey = (typeof MUST_HAVE_KEYS)[number];
 export type GoodToHaveKey = (typeof GOOD_TO_HAVE_KEYS)[number];
@@ -63,7 +63,7 @@ export type MissingMovieInput = Pick<
 /** The fields the series rule reads: a list row and the manage page's series both fit. */
 export type MissingSeriesInput = Pick<
   Series,
-  "posterUrl" | "coverUrl" | "description" | "descriptionMm" | "categories" | "actors"
+  "posterUrl" | "coverUrl" | "description" | "descriptionMm" | "categories" | "actors" | "ageRating"
 >;
 
 /**
@@ -137,7 +137,7 @@ export function missingMovieDetailsOrNull(movie: MissingMovieInput): MissingDeta
   return missingKindOfMovie(movie) === "episode" ? null : missingMovieDetails(movie);
 }
 
-/** What a series as stored still lacks. Director and age rating are never asked of a series. */
+/** What a series as stored still lacks. A director is never asked of a series. */
 export function missingSeriesDetails(series: MissingSeriesInput): MissingDetails {
   return listsOf("series", {
     poster: hasText(series.posterUrl),
@@ -146,7 +146,7 @@ export function missingSeriesDetails(series: MissingSeriesInput): MissingDetails
     cover: hasText(series.coverUrl),
     cast: hasEntries(series.actors),
     director: true,
-    ageRating: true,
+    ageRating: hasText(series.ageRating),
   });
 }
 
