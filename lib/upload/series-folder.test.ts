@@ -21,7 +21,7 @@ type Resolve = (specifier: string, context: object, next: (specifier: string, co
 });
 
 const load = createRequire(import.meta.url);
-const { readSeriesFolder, pickShow, isSeasonFolderName } = load("./series-folder.ts") as typeof import("./series-folder");
+const { readSeriesFolder, readSeasonFolder, pickShow, isSeasonFolderName } = load("./series-folder.ts") as typeof import("./series-folder");
 
 function dropped(folderName: string, paths: string[]) {
   return { folderName, files: paths.map((relativePath) => ({ relativePath, file: {} as File })) };
@@ -87,6 +87,79 @@ describe("readSeriesFolder", () => {
     assert.equal(isSeasonFolderName("Season1"), true);
     assert.equal(isSeasonFolderName("S02"), true);
     assert.equal(isSeasonFolderName("Seasons of Love"), false);
+  });
+});
+
+describe("readSeasonFolder", () => {
+  const positions = (name: string, season: number, paths: string[]) => {
+    const read = readSeasonFolder(dropped(name, paths), season);
+    assert.equal(read.kind, "season");
+    return read.kind === "season" ? read.episodes.map((e) => [e.seasonNumber, e.episodeNumber]) : [];
+  };
+
+  it("takes each episode of a season folder, as the transcoder leaves it", () => {
+    // "Same folder as source": the sources, with the bundles under Season3/Season3/.
+    const read = readSeasonFolder(
+      dropped("Season3", [
+        ...source("Episode1 - Suzie, Do You Copy"),
+        ...source("Episode2"),
+        ...bundle("Season3/Episode2"),
+        ...bundle("Season3/Episode1 - Suzie, Do You Copy"),
+      ]),
+      3,
+    );
+
+    assert.equal(read.kind, "season");
+    if (read.kind !== "season") return;
+    assert.deepEqual(
+      read.episodes.map((e) => [e.seasonNumber, e.episodeNumber, e.title]),
+      [
+        [3, 1, "Suzie, Do You Copy"],
+        [3, 2, "Episode 2"],
+      ],
+    );
+    assert.deepEqual(
+      read.episodes[1].folder.files.map((f) => f.relativePath),
+      ["master.m3u8", "360p/index.m3u8", "subtitles/English.srt"],
+    );
+    assert.deepEqual(read.skipped, []);
+    // An output folder of its own: the bundles sit straight inside.
+    assert.deepEqual(positions("Season3", 3, bundle("Episode1")), [[3, 1]]);
+  });
+
+  it("files a folder whose name says no season under the one asked for", () => {
+    assert.deepEqual(positions("third", 3, bundle("Episode4")), [[3, 4]]);
+    assert.deepEqual(positions("Stranger Things", 3, bundle("Season3/Episode4")), [[3, 4]]);
+    assert.deepEqual(positions("Season 3 (2026)", 3, bundle("Episode4")), [[3, 4]]);
+  });
+
+  it("refuses a folder that names another season", () => {
+    const other = (name: string, paths: string[]) => readSeasonFolder(dropped(name, paths), 3);
+    assert.deepEqual(other("Season2", bundle("Episode1")), { kind: "otherSeason", seasons: [2] });
+    assert.deepEqual(other("My Show Season 2", bundle("Episode1")), { kind: "otherSeason", seasons: [2] });
+    assert.deepEqual(other("new", bundle("S02E01")), { kind: "otherSeason", seasons: [2] });
+    assert.deepEqual(other("Show", [...bundle("Season1/Episode1"), ...bundle("Season3/Episode1")]), {
+      kind: "otherSeason",
+      seasons: [1, 3],
+    });
+  });
+
+  it("knows one episode's own bundle from a season", () => {
+    assert.deepEqual(readSeasonFolder(dropped("Episode1", bundle(".").map((p) => p.slice(2))), 3), { kind: "episode" });
+  });
+
+  it("names what it leaves out of a season", () => {
+    const read = readSeasonFolder(
+      dropped("Season3", [...bundle("Episode1"), ...source("Episode2"), ...bundle("Extras")]),
+      3,
+    );
+
+    assert.equal(read.kind, "season");
+    if (read.kind !== "season") return;
+    assert.deepEqual(read.skipped, [
+      { path: "Extras", reason: "noNumber" },
+      { path: "Episode2", reason: "notTranscoded" },
+    ]);
   });
 });
 

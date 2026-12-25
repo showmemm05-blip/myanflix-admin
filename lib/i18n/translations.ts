@@ -756,7 +756,7 @@ const en = {
       upload: "Upload series folder",
       dropTitle: "Drop a series folder here",
       dropHint: "For example: Stranger Things, with Season1 and Season2 inside",
-      seasonFolderToast: "That is one season. Drop the series folder that holds it.",
+      seasonFolderToast: "That is one season. Open its series and press + on that season, or drop the series folder.",
       noEpisodesToast: "No finished episodes found. Transcode the series first.",
       runningToast: "This series is already uploading.",
       readFailedToast: "Couldn't read that folder",
@@ -905,7 +905,7 @@ const en = {
       viewersCount: (n: number, total: number) => `Viewers can watch ${n} of ${total} episodes.`,
       minutes: (n: number) => `${n} min`,
       noEpisodesYet:
-        "No episodes yet — click + to add pre-transcoded episode folders.",
+        "No episodes yet — click + and pick a transcoded season folder, or episode folders.",
       addSeason: (n: number) => `Add Season ${n}`,
       tooManyEpisodesToast: (max: number) =>
         `You can only queue up to ${max} episodes at once.`,
@@ -914,6 +914,12 @@ const en = {
       queueFailedToast: "Couldn't queue those folders",
       episodesAddedToast: (added: number, seasonNumber: number) =>
         `${added} episode${added === 1 ? "" : "s"} added to Season ${seasonNumber}`,
+      otherSeasonToast: (found: number, wanted: number) => `That folder is Season ${found}, not Season ${wanted}.`,
+      manySeasonsToast: "That folder holds more than one season. Pick one season folder.",
+      alreadyInSeasonToast: (n: number, seasonNumber: number) =>
+        `${n} ${n === 1 ? "episode is" : "episodes are"} already in Season ${seasonNumber}, so not added again.`,
+      episodePicturesFailedToast:
+        "Couldn't get the episode pictures. Pick the season folder again to retry, or add a picture with the edit button.",
       reorderFailedToast: "Couldn't save the new order",
       episodeDeletedDescription: (title: string) => `"${title}" was removed.`,
       deleteFailedToast: "Couldn't delete this episode",
@@ -6159,7 +6165,7 @@ const mm = {
       upload: "စီးရီး ဖိုင်တွဲ တင်မည်",
       dropTitle: "စီးရီး ဖိုင်တွဲကို ဤနေရာသို့ ဆွဲထည့်ပါ",
       dropHint: "ဥပမာ - အတွင်း၌ Season1 နှင့် Season2 ပါသော Stranger Things",
-      seasonFolderToast: "ဤသည်မှာ ရာသီတစ်ခုသာ ဖြစ်ပါသည်။ ၎င်းပါဝင်သော စီးရီး ဖိုင်တွဲကို ဆွဲထည့်ပါ။",
+      seasonFolderToast: "ဤသည်မှာ ရာသီတစ်ခုသာ ဖြစ်ပါသည်။ ၎င်း၏ စီးရီးကို ဖွင့်ပြီး ထိုရာသီရှိ + ကို နှိပ်ပါ၊ သို့မဟုတ် စီးရီး ဖိုင်တွဲကို ဆွဲထည့်ပါ။",
       noEpisodesToast: "ပြီးစီးသော အပိုင်း မတွေ့ပါ။ စီးရီးကို အရင် transcode လုပ်ပါ။",
       runningToast: "ဤစီးရီးကို တင်နေဆဲ ဖြစ်ပါသည်။",
       readFailedToast: "ထိုဖိုင်တွဲကို ဖတ်၍မရပါ",
@@ -6309,7 +6315,7 @@ const mm = {
       viewersCount: (n: number, total: number) => `အပိုင်း ${total} ခုအနက် ${n} ခုကို ကြည့်ရှုနိုင်ပါသည်။`,
       minutes: (n: number) => `${n} မိနစ်`,
       noEpisodesYet:
-        "အပိုင်းများ မရှိသေးပါ — ကြိုတင်ကုဒ်ပြောင်းထားသော အပိုင်းဖိုင်တွဲများ ထည့်ရန် + ကို နှိပ်ပါ။",
+        "အပိုင်းများ မရှိသေးပါ — + ကို နှိပ်ပြီး ကုဒ်ပြောင်းထားသော ရာသီဖိုင်တွဲ သို့မဟုတ် အပိုင်းဖိုင်တွဲများ ရွေးပါ။",
       addSeason: (n: number) => `ရာသီ ${n} ထည့်မည်`,
       tooManyEpisodesToast: (max: number) =>
         `တစ်ကြိမ်လျှင် အများဆုံး အပိုင်း ${max} ခုသာ စာရင်းသွင်းနိုင်ပါသည်။`,
@@ -6318,6 +6324,12 @@ const mm = {
       queueFailedToast: "ထိုဖိုင်တွဲများကို စာရင်းသွင်း၍မရပါ",
       episodesAddedToast: (added: number, seasonNumber: number) =>
         `ရာသီ ${seasonNumber} သို့ အပိုင်း ${added} ခု ထည့်ပြီးပါပြီ`,
+      otherSeasonToast: (found: number, wanted: number) => `ထိုဖိုင်တွဲသည် ရာသီ ${found} ဖြစ်ပြီး ရာသီ ${wanted} မဟုတ်ပါ။`,
+      manySeasonsToast: "ထိုဖိုင်တွဲတွင် ရာသီတစ်ခုထက်ပို ပါဝင်ပါသည်။ ရာသီဖိုင်တွဲ တစ်ခုသာ ရွေးပါ။",
+      alreadyInSeasonToast: (n: number, seasonNumber: number) =>
+        `အပိုင်း ${n} ခုသည် ရာသီ ${seasonNumber} တွင် ရှိပြီးသားဖြစ်၍ ထပ်မထည့်ပါ။`,
+      episodePicturesFailedToast:
+        "အပိုင်းပုံများကို မရယူနိုင်ပါ။ ပြန်ကြိုးစားရန် ရာသီဖိုင်တွဲကို ထပ်ရွေးပါ၊ သို့မဟုတ် ပြင်ဆင်ခလုတ်ဖြင့် ပုံထည့်ပါ။",
       reorderFailedToast: "အစီအစဉ်အသစ်ကို သိမ်း၍မရပါ",
       episodeDeletedDescription: (title: string) =>
         `"${title}" ကို ဖယ်ရှားပြီးပါပြီ။`,

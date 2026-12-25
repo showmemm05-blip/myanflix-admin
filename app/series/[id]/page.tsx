@@ -65,7 +65,9 @@ import {
   uploadedBytes,
   type MovieUploadJob,
 } from "@/lib/context/bulk-upload-context";
-import { foldersFromFileList, parseEpisodeNumber } from "@/lib/upload/read-dropped-folders";
+import { foldersFromFileList, parseEpisodeNumber, type DroppedFolder } from "@/lib/upload/read-dropped-folders";
+import { probeBundleDurationSeconds, secondsToMinutes } from "@/lib/upload/probe-duration";
+import { readSeasonFolder, type SeriesFolderEpisode } from "@/lib/upload/series-folder";
 import { formatEta, formatSpeed } from "@/lib/upload/format";
 import { publishEpisodes, publishSeriesWithEpisodes } from "@/lib/publish-episodes";
 import { GENRE_OPTIONS, LANGUAGES } from "@/lib/constants/movie-options";
@@ -84,6 +86,11 @@ interface EpisodeRow {
 }
 
 const ACTIVE_JOB_STATUSES = new Set(["waiting", "uploading", "paused", "offline", "completed", "failed"]);
+
+// The server fetches one show's episode pictures at a time and answers "busy"
+// to a second request, which therefore waits and asks again (5 minutes in all).
+const PICTURES_BUSY_WAIT_MS = 5000;
+const PICTURES_BUSY_TRIES = 60;
 
 /** Same ids, whatever the order — a cast or category list is a set. */
 function sameIds(a: readonly string[], b: readonly string[]): boolean {
@@ -331,54 +338,160 @@ function SeriesManageContent() {
   const pendingSeasonRef = useRef(1);
   const [addingToSeason, setAddingToSeason] = useState<number | null>(null);
 
-  const handleAddFolders = async (fileList: FileList | null) => {
-    const seasonNumber = pendingSeasonRef.current;
-    const folders = fileList ? foldersFromFileList(fileList).filter((f) => f.files.length > 0) : [];
-    if (folders.length === 0) return;
+  /** Episode pictures and descriptions from TMDB, for a show matched there; only empty ones are filled. */
+  const fillEpisodePictures = async () => {
+    if (!canUseTmdb || !can("MOVIES.EDIT") || tmdbState?.tmdbId == null) return;
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await tmdbService.fillSeriesEpisodes(seriesId);
+        refetchEpisodes();
+        return;
+      } catch (error) {
+        if (tmdbErrorCode(error) !== "TMDB_BUSY" || attempt >= PICTURES_BUSY_TRIES) {
+          toast.error(t.series.manage.episodePicturesFailedToast);
+          return;
+        }
+        await new Promise((resolve) => setTimeout(resolve, PICTURES_BUSY_WAIT_MS));
+      }
+    }
+  };
 
-    const remainingSlots = MAX_BULK_MOVIES - queue.jobs.length;
-    const toAdd = folders.slice(0, Math.max(0, remainingSlots));
+  /** Episode folders picked one by one: each takes its name's number, or the next free one. Answers how many were added. */
+  const addEpisodeFolders = async (folders: DroppedFolder[], seasonNumber: number) => {
+    // A finished upload stays listed until it is published, but no longer takes a slot.
+    const inFlight = queue.jobs.filter((j) => j.status !== "ready_to_publish").length;
+    const toAdd = folders.slice(0, Math.max(0, MAX_BULK_MOVIES - inFlight));
     if (toAdd.length === 0) {
       toast.error(t.series.manage.tooManyEpisodesToast(MAX_BULK_MOVIES));
-      return;
+      return 0;
     }
     if (toAdd.length < folders.length) {
       toast.error(t.series.manage.partialAddToast(toAdd.length, folders.length, MAX_BULK_MOVIES));
     }
 
-    setAddingToSeason(seasonNumber);
-    try {
-      // The server is the authority on taken episode numbers — placeholders
-      // are real rows the moment they're queued.
-      const existing = await seriesService.getEpisodes(seriesId, seasonNumber);
-      const taken = new Set(existing.map((e) => e.episodeNumber).filter((n): n is number => n != null));
-      let nextFree = taken.size > 0 ? Math.max(...taken) + 1 : 1;
+    // The server is the authority on taken episode numbers — placeholders
+    // are real rows the moment they're queued.
+    const existing = await seriesService.getEpisodes(seriesId, seasonNumber);
+    const taken = new Set(existing.map((e) => e.episodeNumber).filter((n): n is number => n != null));
+    let nextFree = taken.size > 0 ? Math.max(...taken) + 1 : 1;
 
-      const episodeNumbers = toAdd.map((folder) => {
-        const parsed = parseEpisodeNumber(folder.folderName);
-        let assigned: number;
-        if (parsed !== null && !taken.has(parsed)) {
-          assigned = parsed;
-        } else {
-          while (taken.has(nextFree)) nextFree++;
-          assigned = nextFree;
-        }
-        taken.add(assigned);
-        if (assigned >= nextFree) nextFree = assigned + 1;
-        return assigned;
-      });
-
-      const added = await queue.addFolders(toAdd, { seriesId, seasonNumber, episodeNumbers });
-      if (added > 0) {
-        toast.success(t.series.manage.episodesAddedToast(added, seasonNumber));
-        // Placeholders exist server-side already — refetch so the new rows
-        // appear in the season immediately, alongside the existing ones.
-        refetchEpisodes();
+    const episodeNumbers = toAdd.map((folder) => {
+      const parsed = parseEpisodeNumber(folder.folderName);
+      let assigned: number;
+      if (parsed !== null && !taken.has(parsed)) {
+        assigned = parsed;
+      } else {
+        while (taken.has(nextFree)) nextFree++;
+        assigned = nextFree;
       }
+      taken.add(assigned);
+      if (assigned >= nextFree) nextFree = assigned + 1;
+      return assigned;
+    });
+
+    const added = await queue.addFolders(toAdd, { seriesId, seasonNumber, episodeNumbers });
+    if (added > 0) {
+      toast.success(t.series.manage.episodesAddedToast(added, seasonNumber));
+      // Placeholders exist server-side already — refetch so the new rows
+      // appear in the season immediately, alongside the existing ones.
+      refetchEpisodes();
+    }
+    return added;
+  };
+
+  /**
+   * A whole season folder knows each episode's number, so nothing is
+   * renumbered: one the season already holds is left alone, and one that never
+   * finished arriving is sent again. Like the series folder upload, it is not
+   * held to MAX_BULK_MOVIES.
+   */
+  const addSeasonEpisodes = async (planned: SeriesFolderEpisode[], seasonNumber: number) => {
+    const existing = new Map(
+      (await seriesService.getEpisodes(seriesId, seasonNumber)).map((e) => [e.episodeNumber, e]),
+    );
+    const seconds = await Promise.all(planned.map((e) => probeBundleDurationSeconds(e.folder.files)));
+    let added = 0;
+    let already = 0;
+    let failed = 0;
+    for (const [index, episode] of planned.entries()) {
+      const found = existing.get(episode.episodeNumber);
+      if (found) {
+        const job = jobsById.get(found.id);
+        const onItsWay = job && job.status !== "failed" && !job.needsReattach;
+        if (onItsWay || (found.status !== "UPLOADING" && found.status !== "FAILED")) {
+          already++;
+          continue;
+        }
+      }
+      try {
+        const duration = secondsToMinutes(seconds[index]);
+        const movie =
+          found ??
+          (await movieService.createUploadPlaceholder(
+            episode.title,
+            { seriesId, seasonNumber, episodeNumber: episode.episodeNumber },
+            duration !== null ? { duration } : {},
+          ));
+        queue.queueEpisode(movie, episode.folder);
+        added++;
+      } catch {
+        failed++;
+      }
+    }
+
+    if (added > 0) {
+      toast.success(t.series.manage.episodesAddedToast(added, seasonNumber));
+      refetchEpisodes();
+    }
+    if (already > 0) toast.info(t.series.manage.alreadyInSeasonToast(already, seasonNumber));
+    if (failed > 0) toast.error(t.series.manage.queueFailedToast, { description: t.movies.pleaseTryAgain });
+  };
+
+  // The season's "+" takes a whole season folder, or one episode's folder.
+  const handleAddFolders = async (fileList: FileList | null) => {
+    const seasonNumber = pendingSeasonRef.current;
+    const folders = fileList ? foldersFromFileList(fileList).filter((f) => f.files.length > 0) : [];
+    if (folders.length === 0) return;
+
+    const reads = folders.map((folder) => ({ folder, read: readSeasonFolder(folder, seasonNumber) }));
+    for (const { read } of reads) {
+      if (read.kind !== "otherSeason") continue;
+      toast.error(
+        read.seasons.length === 1
+          ? t.series.manage.otherSeasonToast(read.seasons[0], seasonNumber)
+          : t.series.manage.manySeasonsToast,
+      );
+      return;
+    }
+    const singles = reads.filter((r) => r.read.kind === "episode").map((r) => r.folder);
+    const planned = reads.flatMap((r) => (r.read.kind === "season" ? r.read.episodes : []));
+    const leftOut = reads.flatMap((r) => (r.read.kind === "season" ? r.read.skipped : []));
+    if (leftOut.length > 0) {
+      toast.warning(t.series.folder.leftOut, {
+        description: leftOut.map((s) => `${s.path} — ${t.series.folder.reasons[s.reason]}`).join("; "),
+      });
+    }
+    if (singles.length === 0 && planned.length === 0) {
+      toast.error(t.series.folder.noEpisodesToast);
+      return;
+    }
+
+    setAddingToSeason(seasonNumber);
+    // A season folder asks even when every episode was there already, so picking it again retries the pictures.
+    let wantsPictures = false;
+    try {
+      // The season folder first: its numbers are fixed, a single folder can take another.
+      if (planned.length > 0) {
+        await addSeasonEpisodes(planned, seasonNumber);
+        wantsPictures = true;
+      }
+      if (singles.length > 0 && (await addEpisodeFolders(singles, seasonNumber)) > 0) wantsPictures = true;
     } catch {
       toast.error(t.series.manage.queueFailedToast, { description: t.movies.pleaseTryAgain });
     } finally {
       setAddingToSeason(null);
+      // Not awaited: a long show takes a while, and the "+" must be usable meanwhile.
+      if (wantsPictures) void fillEpisodePictures();
     }
   };
 

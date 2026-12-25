@@ -1040,12 +1040,17 @@ export function useBulkUploadQueue(queueKey: string = DEFAULT_QUEUE_KEY) {
     (key: string, targetIndex: number) => ctx.moveWaitingToIndex(queueKey, key, targetIndex),
     [ctx, queueKey],
   );
+  const queueEpisode = useCallback(
+    (movie: Movie, folder: DroppedFolder) => ctx.queueEpisode(queueKey, movie, folder),
+    [ctx, queueKey],
+  );
 
   return {
     jobs,
     restoring: !ctx.readyQueues.has(queueKey),
     isOnline: ctx.isOnline,
     addFolders,
+    queueEpisode,
     pause: ctx.pause,
     resume: ctx.resume,
     retry: ctx.retry,
